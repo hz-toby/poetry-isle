@@ -92,3 +92,9 @@ python app.py
 ## 6. 不要提交的东西
 
 `data/*.db`、`data-src/`、`data-enrich*/`、`favorites.db`、`exports/` 都不进 Git。原因分别是体积、第三方条款和个人数据。详见根目录 [`.gitignore`](../.gitignore) 与 [`DATA_PROVENANCE.md`](DATA_PROVENANCE.md)。
+
+## 7. 用户数据
+
+收藏、批注、圈点存在 `%LOCALAPPDATA%\ShiYu\favorites.db`，不在安装目录；覆盖安装、卸载都不会删。旧版放在 `data\favorites.db` 的，首次运行会自动复制到新位置，原文件保留不动。
+
+窗口位置在 `%LOCALAPPDATA%\ShiYu\window.json`；续读记录在 WebView2 的 `%LOCALAPPDATA%\ShiYu\webview` localStorage 里。

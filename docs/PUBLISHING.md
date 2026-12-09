@@ -8,7 +8,8 @@
 - 可见性：**公开（Public）**。
 - 图片说明：诗境、页边枝、地图墨块、纸纹为 **AI 辅助生成**后人工筛选、裁切、调色；README、NOTICE、`docs/DATA_PROVENANCE.md` 都已写明，不冒充历史图像。
 - 许可证：暂按 MIT，版权名写 `Poetry Isle contributors`；如果要改成个人名字或别的协议，先改 `LICENSE` 和 `README.md`。
-- 数据库：Release 要不要附带 `poetry.db` / `enrich.db` 还没定。拿不准就先只发代码与静态资源，让使用者按 `docs/DATA.md` 本地构建。
+- 数据库：Release 的 Windows 安装包附带 `poetry.db` / `enrich.db` / `imagery.db` / `pinyin.db` / `place.db`；Git 仓库仍不提交这些文件。
+- 安装包：Inno Setup 7，按用户安装到 `%LOCALAPPDATA%\Programs\ShiYu`；当前没有代码签名证书。
 
 ## 2. 本地仓库
 
@@ -48,16 +49,18 @@ git push -u origin main
 
 ## 4. 发 Release
 
-1. 在源码根用 `build.ps1 -NoRestart` 构建 `dist\ShiYu.exe`。
-2. 组装发布包：
-   - `ShiYu.exe`
-   - `data\*.db`（如果决定附带）
-   - `static\`
-   - `使用说明.txt`
-   - `LICENSE` / `NOTICE.md`
-3. 压成 `ShiYu-v247-win64.zip`，算 SHA256，写进 Release 说明。
-4. **不要**把 `favorites.db`、`exports/`、`backups/` 或个人截图打进包。
-5. Release 说明里再写一句：诗境图为 AI 辅助生成后人工整理，不是历史图像。
+1. 在源码根跑 `pwsh -File .\installer\build-installer.ps1`，构建 exe 并编译安装包。
+2. Release 上传：
+   - `dist\installer\ShiYu-v247-win64-setup.exe`
+   - `dist\installer\SHA256.txt`
+   - 可选：`dist\ShiYu.exe`（给只想替换 exe 的老用户）
+3. 有代码签名证书时，先 `signtool sign /fd SHA256 /tr <时间戳> /td SHA256 <安装包>`，再算 SHA256；没有证书就在 Release 说明里明确写“未签名，Windows 会提示未知发布者”，不要冒充已签名。
+4. 本次构建：`ShiYu-v247-win64-setup.exe` 633,796,901 字节，SHA256 `D1BD9DB2C4276A389D3932BD5525928B1342A07CBA95D00960604B879358DEA3`。
+5. 安装包已经包含 `data\*.db`、`static\`、`使用说明.txt`、`LICENSE`、`NOTICE.md`；不要再额外压一个重复的 zip。
+6. **不要**把 `favorites.db`、`exports/`、`backups/` 或个人截图打进包。
+7. Release 说明里再写一句：诗境图为 AI 辅助生成后人工整理，不是历史图像。
+
+GitHub Actions 的 `CI` workflow 会在 push / PR 时跑静态检查；它不跑 50 项完整冒烟，因为仓库不带 1.7GB 诗词库。
 
 ## 5. 体积与 LFS
 

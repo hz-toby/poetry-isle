@@ -16,18 +16,19 @@
 
 ## 工程
 
-- 把 `server.py` / `app.js` 按领域拆模块，先补路由级测试，再动结构。
-- 给 `smoke_test.py` 加源码模式（没有 `ShiYu.exe` 时跳过打包检查），让 CI 能跑。
-- 加 GitHub Actions：`node --check`、`python -m compileall`、JSON 校验；数据库相关测试用小型 fixture，不拉 1.7GB。
-- 多宽度截图回归：1280 / 1440 / 1920 / 2560 / 3840，至少覆盖首页、主题、阅读页、案头。
-- 提供预构建数据库的 Release 资产或下载脚本，降低“从零建库”的门槛。
-- 考虑给静态资源加 Git LFS 的可选说明；当前 103MB 直接入库也能接受，但 clone 会偏重。
+- 把 `server.py` / `app.js` 按领域拆模块，先补路由级测试，再动结构；这一版只把用户数据路径和打包链分开，没动大结构。
+- ~~给 `smoke_test.py` 加源码模式~~：已完成，`--source` 跳过“打包产物”，源码模式 49 项。
+- ~~加 GitHub Actions~~：已完成，跑 `node --check`、`python -m compileall`、322 幅诗境 / 92 个字体 / 本机路径静态检查；数据库相关测试仍本地跑。
+- ~~多宽度截图回归~~：已完成基础版 `tests/ui_regression.py`，覆盖 DPR 1 / 1.5 / 2 与 1280 / 1920 / 2560，另测 Ctrl+K、`?`、`/`、`F`、`←/→`、`Esc`。后续再补主题、案头、3840。
+- 自动更新：等公开仓库地址与代码签名证书确定后，接 GitHub Releases 的版本检查、下载、校验与静默安装。
+- 代码签名：需要一张 Windows 代码签名证书；没有证书前，安装包只能标注“未签名”。
+- 提供预构建数据库的 Release 资产：已由安装包解决，安装包内含 1.7GB 数据库。
 
 ## 发布
 
 - 仓库名已定：`poetry-isle`，公开仓库。
-- Release 附件：`ShiYu-v247-win64.zip`（exe + `data/` + `static/` + 使用说明），不要带 `favorites.db` 和个人导出。
-- Release 说明里写清：Windows 10/11、WebView2、数据库版本、SHA256，以及“诗境图为 AI 辅助生成后人工整理”。
+- Release 附件：`ShiYu-v247-win64-setup.exe` + `SHA256.txt`；exe + `data/` + `static/` + 使用说明都在安装包里，不再另发 zip。
+- Release 说明里写清：Windows 10/11、WebView2、数据库版本、SHA256、安装包未签名，以及“诗境图为 AI 辅助生成后人工整理”。
 - 公开仓库下，先确认 `enrich.db` 与第三方语料的再分发条款；拿不准就不附数据库。
 
 ## 暂不做

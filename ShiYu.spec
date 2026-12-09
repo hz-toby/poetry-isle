@@ -50,4 +50,5 @@ exe = EXE(
     codesign_identity=None,
     entitlements_file=None,
     icon=[os.path.join(ROOT, 'icons', 'app-yo.ico')],
+    version=os.path.join(ROOT, 'version_info.txt'),
 )

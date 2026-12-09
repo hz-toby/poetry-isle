@@ -6,6 +6,7 @@ import json
 import os
 import random
 import re
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -32,9 +33,36 @@ GENRES = ["唐诗", "宋诗", "宋词", "元曲", "诗经", "楚辞", "清词", 
 
 DATA_DIR = os.path.join(STATIC, "data")
 ENRICH_DB = os.path.join(ROOT, "data", "enrich.db")
-FAV_DB = os.path.join(ROOT, "data", "favorites.db")
 IMAGERY_DB = os.path.join(ROOT, "data", "imagery.db")
 PINYIN_DB = os.path.join(ROOT, "data", "pinyin.db")
+
+# 收藏与批注属于用户数据，放到 LOCALAPPDATA，卸载/覆盖安装都不会丢。
+STATE_DIR = os.environ.get("SHIYU_STATE_DIR") or os.path.join(
+    os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "ShiYu"
+)
+FAV_DB = os.path.join(STATE_DIR, "favorites.db")
+_LEGACY_FAV_DB = os.path.join(ROOT, "data", "favorites.db")
+
+try:
+    os.makedirs(STATE_DIR, exist_ok=True)
+except OSError as e:
+    print("create state dir failed: %s" % e)
+
+
+def _migrate_favorites():
+    """从旧版安装目录把收藏库搬到用户目录；只在目标不存在时搬一次。"""
+    try:
+        if os.path.abspath(FAV_DB) == os.path.abspath(_LEGACY_FAV_DB):
+            return
+        if os.path.exists(FAV_DB) or not os.path.exists(_LEGACY_FAV_DB):
+            return
+        os.makedirs(STATE_DIR, exist_ok=True)
+        shutil.copy2(_LEGACY_FAV_DB, FAV_DB)
+    except Exception as e:
+        print("migrate favorites failed: %s" % e)
+
+
+_migrate_favorites()
 
 
 def _load_json(name, default):

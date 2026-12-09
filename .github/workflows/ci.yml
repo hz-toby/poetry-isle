@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  static:
+    name: 静态检查
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出
+        uses: actions/checkout@v4
+
+      - name: Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Python 语法
+        run: python -m compileall -q app.py server.py smoke_test.py author_years.py build_db.py
+
+      - name: JavaScript 语法
+        run: node --check static/app.js
+
+      - name: 资源与版本
+        run: python scripts/check_static.py

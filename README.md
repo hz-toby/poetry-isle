@@ -96,6 +96,26 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -NoRestart
 
 `build.ps1` 会先找 `SHIYU_PYTHON`、常见的 Python 3.11 安装位置，再退回 `PATH`；Node 同理可用 `SHIYU_NODE` 指定。
 
+## Windows 安装包
+
+普通用户用安装包，不需要装 Python：
+
+```powershell
+.\installer\build-installer.ps1
+```
+
+需要 Inno Setup 7，`ISCC.exe` 在 `PATH` 或 `INNO_SETUP_HOME` 里。脚本会先跑 `build.ps1 -NoRestart`，再编译安装包，产物在 `dist\installer\ShiYu-v247-win64-setup.exe`，同时写 `SHA256.txt`。
+
+安装到 `%LOCALAPPDATA%\Programs\ShiYu`，按用户安装，不弹 UAC；收藏、批注、窗口位置和续读记录在 `%LOCALAPPDATA%\ShiYu`，覆盖安装不会丢。当前安装包还没有代码签名证书，Windows 首次运行会提示“未知发布者”。
+
+本次 v247 安装包 633,796,901 字节，SHA256 `D1BD9DB2C4276A389D3932BD5525928B1342A07CBA95D00960604B879358DEA3`；静默安装、卸载与安装后 50 项冒烟均通过。
+
+只改了静态资源、想快速重打安装包：
+
+```powershell
+.\installer\build-installer.ps1 -SkipBuild
+```
+
 ## 测试
 
 先让服务跑起来（`python app.py` 或 `python server.py`），再执行：
@@ -104,11 +124,19 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -NoRestart
 python smoke_test.py --port 8390
 ```
 
-当前版本 50 项冒烟检查。`smoke_test.py` 的“打包产物”一项要求项目根目录存在 `ShiYu.exe`；只跑源码时可以先执行一次 `build.ps1`。前端语法检查：
+当前版本 50 项冒烟检查。源码模式没有 `ShiYu.exe` 时加 `--source`，会跳过“打包产物”一项：
 
 ```powershell
-node --check static\app.js
+python smoke_test.py --port 8390 --source
 ```
+
+键盘与高 DPI 回归（自己起临时服务，需要 Playwright + Edge）：
+
+```powershell
+python tests\ui_regression.py
+```
+
+CI 在 [`.github/workflows/ci.yml`](.github/workflows/ci.yml)，跑 Python 语法、`node --check` 和 [`scripts/check_static.py`](scripts/check_static.py) 的版本 / 322 幅诗境 / 92 个字体 / 本机路径检查。完整 50 项冒烟需要本地 1.7GB 诗词库，仍放在本机跑。
 
 ## 仓库边界
 
@@ -140,6 +168,11 @@ node --check static\app.js
 ├─ docs/                  # 架构、数据、路线、开发记录
 ├─ build.ps1              # 审计 → PyInstaller → 验收
 ├─ ShiYu.spec             # PyInstaller 配置
+├─ version_info.txt       # exe 文件版本 / 产品名 / 版权
+├─ installer/             # Inno Setup 安装包脚本与构建脚本
+├─ scripts/check_static.py # CI 用的静态检查
+├─ tests/ui_regression.py # 键盘链路与高 DPI 回归
+├─ .github/workflows/     # GitHub Actions
 └─ smoke_test.py          # 50 项冒烟检查
 ```
 
@@ -149,7 +182,10 @@ node --check static\app.js
 - **4K 是居中留白**：3840 宽下纸面仍按 1440 宽居中，不铺满整屏；这是为了阅读行长，后续可加一档宽纸。
 - **诗境还未补齐**：628 首精选里仍有 306 首没有专属诗境。
 - **数据体积大**：全量数据库约 1.7GB，首次构建需要几分钟；仓库只放源码与静态资源。
-- **测试仍在补**：50 项冒烟 + Playwright 多宽度巡检，还没有完整的 CI 自动化。
+- **安装包未签名**：还没有代码签名证书，Windows 首次运行会提示“未知发布者”；校验值随包提供。
+- **自动更新未接**：等公开仓库地址与签名证书确定后，再接 GitHub Releases 的版本检查与增量下载。
+- **结构仍是单体**：`server.py` 约 18 万字节、`app.js` 九千多行；模块拆分排在后续，不在这一版动。
+- **CI 只跑静态检查**：完整 50 项冒烟需要 1.7GB 诗词库，仍在本机跑。
 
 更细的后续计划见 [`docs/ROADMAP.md`](docs/ROADMAP.md)。
 

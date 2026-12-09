@@ -38,6 +38,7 @@ dist/
 # 备份、验收、素材、临时
 backups/
 验收-*/
+tests/artifacts/
 assets-src/
 art-src/
 试片-*/

@@ -1961,17 +1961,21 @@ def main():
     parser = argparse.ArgumentParser(description="诗屿 smoke test")
     parser.add_argument("--port", type=int, default=8390, help="本地服务端口，默认 8390")
     parser.add_argument("--wait", type=float, default=15, help="等待服务启动的秒数，默认 15")
+    parser.add_argument("--source", action="store_true", help="源码模式：跳过 ShiYu.exe 打包产物检查")
     args = parser.parse_args()
 
     global BASE
     BASE = "http://127.0.0.1:%d" % args.port
     print("诗屿 smoke test -> %s" % BASE)
+    if args.source:
+        print("源码模式：跳过“打包产物”检查")
 
     if not wait_server(args.wait):
         return 2
 
+    checks = [(name, fn) for name, fn in CHECKS if not (args.source and fn is check_package)]
     failed = []
-    for name, fn in CHECKS:
+    for name, fn in checks:
         try:
             fn()
             print("  ok   %s" % name)
@@ -1985,7 +1989,7 @@ def main():
             print(" - %s：%s" % (name, message))
         return 1
 
-    print("\n全部通过（%d 项）" % len(CHECKS))
+    print("\n全部通过（%d 项）" % len(checks))
     return 0
 
 
