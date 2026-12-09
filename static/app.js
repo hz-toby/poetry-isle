@@ -1040,6 +1040,8 @@ function pushRecentPoem(p) {
 }
 
 function remember(p) {
+  const prev = lastSeen();
+  const same = prev && String(prev.id) === String(p.id);
   try {
     localStorage.setItem(
       "shiyu.last",
@@ -1048,12 +1050,90 @@ function remember(p) {
         title: p.title || "无题",
         author: p.author || "佚名",
         excerpt: p.excerpt || (lines(p.content || "")[0] || ""),
+        line: same ? (prev.line || "") : "",
+        lineIndex: same && Number.isInteger(prev.lineIndex) ? prev.lineIndex : -1,
+        focus: same ? !!prev.focus : false,
         ts: Date.now(),
       })
     );
   } catch (e) {}
   pushRecentPoem(p);
 }
+
+const RESUME_KEY = "shiyu.resume.";
+let resumeSaveTimer = 0;
+
+function readResume(id) {
+  try {
+    const raw = JSON.parse(localStorage.getItem(RESUME_KEY + id) || "null");
+    return raw && typeof raw === "object" ? raw : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function readerLineAtCenter() {
+  if (!el.rBody || !el.readerScroll) return { line: "", index: -1 };
+  const rows = Array.from(el.rBody.querySelectorAll(".poem-line"))
+    .filter((row) => row.offsetParent !== null);
+  if (!rows.length) return { line: "", index: -1 };
+  const box = el.readerScroll.getBoundingClientRect();
+  const center = box.top + box.height * 0.44;
+  let best = null;
+  let bestDist = Infinity;
+  rows.forEach((row) => {
+    const r = row.getBoundingClientRect();
+    if (r.bottom < box.top + 8 || r.top > box.bottom - 8) return;
+    const d = Math.abs((r.top + r.bottom) / 2 - center);
+    if (d < bestDist) {
+      bestDist = d;
+      best = row;
+    }
+  });
+  if (!best) {
+    best = rows.find((row) => row.getBoundingClientRect().bottom > box.top + 8) || rows[0];
+  }
+  return { line: best.dataset.line || "", index: rows.indexOf(best) };
+}
+
+function saveResume(p) {
+  if (!p || !p.id || !el.reader || el.reader.hidden) return;
+  const at = readerLineAtCenter();
+  const data = {
+    line: at.line,
+    lineIndex: at.index,
+    pos: Math.max(0, Math.round(el.readerScroll.scrollTop || 0)),
+    focus: el.reader.classList.contains("focus"),
+    ts: Date.now(),
+  };
+  try {
+    localStorage.setItem(RESUME_KEY + p.id, JSON.stringify(data));
+  } catch (e) {}
+  const last = lastSeen();
+  if (!last || String(last.id) !== String(p.id)) return;
+  try {
+    localStorage.setItem(
+      "shiyu.last",
+      JSON.stringify({
+        id: p.id,
+        title: p.title || "无题",
+        author: p.author || "佚名",
+        excerpt: p.excerpt || (lines(p.content || "")[0] || ""),
+        line: data.line,
+        lineIndex: data.lineIndex,
+        focus: data.focus,
+        ts: data.ts,
+      })
+    );
+  } catch (e) {}
+}
+
+function queueSaveResume() {
+  if (!state.current || !el.reader || el.reader.hidden) return;
+  clearTimeout(resumeSaveTimer);
+  resumeSaveTimer = setTimeout(() => saveResume(state.current), 180);
+}
+
 function paintYesterday() {
   const n = el.yesterday;
   if (!n) return;
@@ -1067,16 +1147,24 @@ function paintYesterday() {
   const day = new Date(last.ts || 0);
   day.setHours(0, 0, 0, 0);
   const diff = Math.round((today - day) / 86400000);
-  if (diff < 1) {
+  if (diff < 0) {
     n.hidden = true;
     return;
   }
-  const label = diff === 1 ? "昨天读到" : diff < 30 ? diff + " 天前读到" : "上次读到";
+  const resume = readResume(last.id);
+  const line = last.line || (resume && resume.line) || "";
+  const idx = Number.isInteger(last.lineIndex)
+    ? last.lineIndex
+    : resume && Number.isInteger(resume.lineIndex)
+      ? resume.lineIndex
+      : -1;
+  const label = diff === 0 ? "接着读" : diff === 1 ? "昨天读到" : diff < 30 ? diff + " 天前读到" : "上次读到";
   n.innerHTML = "";
   n.appendChild(make("span", "y-k", label + " · "));
   n.appendChild(make("span", "y-t", last.title));
+  if (idx >= 0) n.appendChild(make("span", "y-i", ` · 第 ${idx + 1} 句`));
   n.hidden = false;
-  n.onclick = () => openPoem(last.id);
+  n.onclick = () => openPoem(last.id, true, line, true);
 }
 
 function cardEl(p, opt) {
@@ -1309,7 +1397,7 @@ const GENRE_FRONTIS = {
   清词: ["/scenes/frontis/qingci.webp", "小窗清话", "清"],
   汉诗: ["/scenes/frontis/hanshi.webp", "大风起兮", "汉"],
   全库: ["/scenes/frontis/quanku.webp", "山色有无中", "屿"],
-  精选: ["/scenes/frontis/jingxuan.webp?v=240", "案头清赏", "选"],
+  精选: ["/scenes/frontis/jingxuan.webp?v=247", "案头清赏", "选"],
 };
 
 function paintGenreFrontis(genre) {
@@ -1591,6 +1679,16 @@ async function loadEyeIndex() {
   renderEyeStage(stage, chars, start);
 }
 
+function playEyeShift(stage) {
+  if (!stage) return;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  clearTimeout(stage._eyeShiftTimer);
+  stage.classList.remove("is-shifting");
+  void stage.offsetWidth;
+  stage.classList.add("is-shifting");
+  stage._eyeShiftTimer = setTimeout(() => stage.classList.remove("is-shifting"), 520);
+}
+
 function renderEyeStage(stage, chars, index) {
   const total = chars.length;
   const idx = ((index % total) + total) % total;
@@ -1720,6 +1818,7 @@ function renderEyeStage(stage, chars, index) {
     if (active) active.focus();
   };
   stage.focus({ preventScroll: true });
+  playEyeShift(stage);
 }
 
 function eyeSource(it) {
@@ -1968,6 +2067,7 @@ async function loadHome() {
   el.more.hidden = true;
   el.empty.hidden = true;
   if (el.yesterday) el.yesterday.hidden = true;
+  paintYesterday();
   chipEls();
   el.grid.appendChild(make("div", "loading-tip", "正在铺开今天的书桌…"));
 
@@ -3952,7 +4052,7 @@ async function loadCipaiList() {
   if (el.listHead) el.listHead.classList.add("cipai-head");
   if (el.cipaiFrontis) {
     el.cipaiFrontis.classList.add("is-alpha");
-    el.cipaiFrontisImg.src = "/scenes/frontis/songci.webp?v=240";
+    el.cipaiFrontisImg.src = "/scenes/frontis/songci.webp?v=247";
     el.cipaiFrontisCap.textContent = "一窗风雪";
     if (el.cipaiFrontisSeal) el.cipaiFrontisSeal.textContent = "词";
     el.cipaiFrontis.hidden = false;
@@ -4951,14 +5051,14 @@ async function loadPlace(name, page, append) {
   if (!append) {
     const slug = PLACE_SLUG[name];
     if (slug && el.placeFrontis) {
-      el.placeFrontisImg.src = `/scenes/place-frontis/${slug}.webp?v=240`;
+      el.placeFrontisImg.src = `/scenes/place-frontis/${slug}.webp?v=247`;
       el.placeFrontisCap.textContent = `${name} · 地景一隅`;
       el.placeFrontis.hidden = false;
     } else if (el.placeFrontis) {
       el.placeFrontis.hidden = true;
     }
     if (slug && el.placeHeadScroll) {
-      el.placeHeadScroll.src = `/scenes/place-head/${slug}.webp?v=240`;
+      el.placeHeadScroll.src = `/scenes/place-head/${slug}.webp?v=247`;
       el.placeHeadScroll.alt = `${name} · 页首小景`;
       el.placeHeadScroll.hidden = false;
     } else if (el.placeHeadScroll) {
@@ -6192,6 +6292,27 @@ function setRowMargin(row, line, note) {
   m.classList.remove("open");
   m.setAttribute("aria-expanded", "false");
   row.classList.toggle("has-margin", !!note);
+  return m;
+}
+function inkNote(row, line, note) {
+  if (!row) return null;
+  const m = setRowMargin(row, line, note);
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  row.classList.remove("is-note-inking");
+  if (m) m.classList.remove("is-note-reveal");
+  if (!note || reduced) return m;
+  void row.offsetWidth;
+  row.classList.add("is-note-inking");
+  if (m) {
+    void m.offsetWidth;
+    m.classList.add("is-note-reveal");
+  }
+  clearTimeout(row._noteInkTimer);
+  row._noteInkTimer = setTimeout(() => {
+    row.classList.remove("is-note-inking");
+    if (m) m.classList.remove("is-note-reveal");
+  }, 520);
+  return m;
 }
 function openPoemNoteEditor(row, p, line) {
   const old = row.querySelector(".poem-note-editor");
@@ -6243,7 +6364,7 @@ function openPoemNoteEditor(row, p, line) {
       if (!r.ok) throw new Error("save failed");
       if (v) state.favNotes.set(line, v);
       else state.favNotes.delete(line);
-      setRowMargin(row, line, v);
+      inkNote(row, line, v);
       editor.remove();
     } catch (e) {}
   };
@@ -6423,10 +6544,10 @@ function buildMeta(p) {
   return frag;
 }
 
-function setFocus(v) {
+function setFocus(v, keepScroll) {
   el.reader.classList.toggle("focus", v);
   el.focusBtn.textContent = v ? "退出" : "专注";
-  if (v) el.readerScroll.scrollTop = 0;
+  if (v && !keepScroll) el.readerScroll.scrollTop = 0;
 }
 
 // 书脊：长诗读到哪，右边那点朱就走到哪
@@ -6453,6 +6574,7 @@ el.readerScroll.addEventListener("scroll", () => {
       try {
         localStorage.setItem("shiyu.pos." + state.current.id, String(el.readerScroll.scrollTop));
       } catch (e) {}
+      queueSaveResume();
     }
   });
 }, { passive: true });
@@ -7004,7 +7126,47 @@ function bindRouteBtn(p) {
   el.routeBtn.onclick = () => openRouteSheet(p);
 }
 
-function openReader(p, anchorLine) {
+function playPoemInk(container, delay) {
+  if (!container) return;
+  const rows = Array.from(container.querySelectorAll(".poem-line"));
+  if (!rows.length) return;
+  const wait = Math.max(0, Number(delay) || 0);
+  clearTimeout(container._inkTimer);
+  container.classList.remove("is-inking");
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    rows.forEach((row) => row.style.removeProperty("--ink-delay"));
+    return;
+  }
+  // 每行 35ms 错峰；长诗延迟封顶；翻页时整段晚 wait 起笔，总时长仍约 495ms。
+  const cap = Math.max(0, 235 - wait);
+  rows.forEach((row, i) => {
+    row.style.setProperty("--ink-delay", (Math.min(i * 35, cap) + wait) + "ms");
+  });
+  void container.offsetWidth;
+  container.classList.add("is-inking");
+  container._inkTimer = setTimeout(() => {
+    container.classList.remove("is-inking");
+    rows.forEach((row) => row.style.removeProperty("--ink-delay"));
+  }, 520);
+}
+
+function playPagePush(dir) {
+  if (!dir) return;
+  const paper = el.reader && el.reader.querySelector(".reader-paper");
+  if (!paper) return;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  clearTimeout(paper._pushTimer);
+  paper.classList.remove("is-page-push");
+  paper.style.setProperty("--push-x", dir > 0 ? "-3px" : "3px");
+  void paper.offsetWidth;
+  paper.classList.add("is-page-push");
+  paper._pushTimer = setTimeout(() => {
+    paper.classList.remove("is-page-push");
+    paper.style.removeProperty("--push-x");
+  }, 300);
+}
+
+function openReader(p, anchorLine, pushDir, resume) {
   state.current = p;
   remember(p);
   const g = p.genre || "";
@@ -7033,19 +7195,26 @@ function openReader(p, anchorLine) {
 
   el.reader.hidden = false;
   document.body.style.overflow = "hidden";
-  const savedPos = readReaderPos(p.id);
+  const resumeData = readResume(p.id);
+  const savedPos = resumeData && Number.isFinite(Number(resumeData.pos))
+    ? Math.max(0, Math.round(Number(resumeData.pos)))
+    : readReaderPos(p.id);
+  const resumeLine = resume ? (anchorLine || (resumeData && resumeData.line) || "") : anchorLine;
   el.readerScroll.scrollTop = 0;
   requestAnimationFrame(() => {
     el.reader.classList.add("in");
-    if (savedPos > 0 && !anchorLine) el.readerScroll.scrollTop = savedPos;
+    if (resume) setFocus(!!(resumeData && resumeData.focus), true);
+    playPagePush(pushDir);
+    playPoemInk(el.rBody, pushDir ? 60 : 0);
+    if (!resumeLine && savedPos > 0) el.readerScroll.scrollTop = savedPos;
     requestAnimationFrame(() => {
       syncSpine();
-      if (anchorLine) scrollReaderToLine(anchorLine);
+      if (resumeLine) scrollReaderToLine(resumeLine, !!resume);
     });
   });
 }
 
-function scrollReaderToLine(line) {
+function scrollReaderToLine(line, markResume) {
   const target = norm(line);
   if (!target || !el.rBody) return;
   const rows = Array.from(el.rBody.querySelectorAll(".poem-line"));
@@ -7074,15 +7243,29 @@ function scrollReaderToLine(line) {
     if (best && bestScore >= 0.58) hit = best;
   }
   if (!hit) return;
+  const oldTag = hit.querySelector(".resume-tag");
+  if (oldTag) oldTag.remove();
+  if (markResume) {
+    const tag = make("span", "resume-tag", "读到");
+    const text = hit.querySelector(".line-text");
+    if (text) text.after(tag);
+    else hit.appendChild(tag);
+  }
   hit.classList.add("is-read-here");
   const rr = hit.getBoundingClientRect();
   const sr = el.readerScroll.getBoundingClientRect();
   const top = el.readerScroll.scrollTop + rr.top - sr.top - sr.height / 2 + rr.height / 2;
   el.readerScroll.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
-  setTimeout(() => hit.classList.remove("is-read-here"), 2600);
+  clearTimeout(hit._readHereTimer);
+  hit._readHereTimer = setTimeout(() => {
+    hit.classList.remove("is-read-here");
+    const tag = hit.querySelector(".resume-tag");
+    if (tag) tag.remove();
+  }, 2600);
 }
 
 function closeReader() {
+  saveResume(state.current);
   hideEyeNote(true);
   if (el.rLight) el.rLight.hidden = true;
   closeRouteSheet();
@@ -7406,6 +7589,34 @@ function authorArtScene(name, items) {
   return firstSceneForItems(items);
 }
 
+function playLifeLine(container) {
+  if (!container) return;
+  const list = container.querySelector(".life-list");
+  const items = Array.from(container.querySelectorAll(".life-item"));
+  if (!list || !items.length) return;
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  clearTimeout(container._lifeTimer);
+  list.classList.remove("is-life");
+  items.forEach((it) => it.classList.remove("is-life"));
+  if (reduced) return;
+  items.forEach((it, i) => {
+    const step = Math.min(i * 55, 330);
+    it.style.setProperty("--life-delay", (step + 120) + "ms");
+    it.style.setProperty("--life-text-delay", (step + 60) + "ms");
+  });
+  void list.offsetWidth;
+  list.classList.add("is-life");
+  items.forEach((it) => it.classList.add("is-life"));
+  container._lifeTimer = setTimeout(() => {
+    list.classList.remove("is-life");
+    items.forEach((it) => {
+      it.classList.remove("is-life");
+      it.style.removeProperty("--life-delay");
+      it.style.removeProperty("--life-text-delay");
+    });
+  }, 900);
+}
+
 function renderAuthor(data, append) {
   authorState.total = data.total;
   authorState.allTotal = data.all_total || data.total;
@@ -7462,6 +7673,7 @@ function renderAuthor(data, append) {
       list.appendChild(it);
     });
     el.aLife.appendChild(list);
+    if (!append) playLifeLine(el.aLife);
   }
 
   el.aPairs.innerHTML = "";
@@ -7678,6 +7890,7 @@ function closePair() {
 
 // ── 详情页里的「接着读」：同作者名篇 + 上下首 ───────────────
 const nav = { ids: [], scope: null };
+let readerPushDir = 0;
 
 function readIds(scope) {
   if (!scope) return [];
@@ -7690,13 +7903,18 @@ function activeScope() {
   return !el.authorPage.hidden && !el.authorPage.classList.contains("behind") ? el.aWorks : el.grid;
 }
 
-function openPoem(id, detail, anchorLine) {
+function openPoem(id, detail, anchorLine, resume) {
   nav.scope = activeScope();
   nav.ids = readIds(nav.scope);
-  loadPoem(id, detail, anchorLine);
+  loadPoem(id, detail, anchorLine, resume);
 }
 
-function loadPoem(id, detail, anchorLine) {
+function loadPoem(id, detail, anchorLine, resume) {
+  if (state.current && String(state.current.id) !== String(id) && !el.reader.hidden) {
+    saveResume(state.current);
+  }
+  const pushDir = readerPushDir;
+  readerPushDir = 0;
   // 从山河图/地点页/诗人页打开诗时记住来处，读页关掉后能原路回去。
   if (!location.hash.startsWith("#p=")) state.sheetBack = location.hash;
   const targetHash = "#p=" + id + (detail ? "&d=1" : "");
@@ -7721,7 +7939,7 @@ function loadPoem(id, detail, anchorLine) {
     el.sheet.hidden = false;
     el.sheet.querySelector(".sheet-panel").scrollTop = 0;
     document.body.style.overflow = "hidden";
-    if (detail) openReader(p, anchorLine);
+    if (detail) openReader(p, anchorLine, pushDir, resume);
   });
 }
 
@@ -7752,6 +7970,7 @@ async function navTo(dir) {
     }
   }
   if (j < 0 || j >= ids.length) return;
+  readerPushDir = dir;
   loadPoem(ids[j], true);
 }
 
@@ -7899,7 +8118,7 @@ function closeSheet(keepHash) {
             : location.pathname + location.search);
     state.sheetBack = "";
     history.replaceState(null, "", back);
-    lastRoutedHash = "";
+    lastRoutedHash = null;
     routeFromHash();
     setTimeout(setFolio, 260);
   }
@@ -7910,19 +8129,25 @@ el.sheet.addEventListener("click", (e) => {
 });
 document.addEventListener("keydown", (e) => {
   const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
-  // 桌面快捷键：F 专注，Esc 退出；⌘/Ctrl+K 直接回到搜索
+  // 桌面快捷键：F 专注，Esc 退出；⌘/Ctrl+K 唤出命令面板
+  if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && (e.key === "k" || e.key === "K")) {
+    e.preventDefault();
+    toggleCmdk();
+    return;
+  }
+  if (!typing && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && e.key === "?") {
+    e.preventDefault();
+    toggleHelp();
+    return;
+  }
   if (!typing && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey &&
-      (e.key === "f" || e.key === "F") && !el.reader.hidden) {
+      (e.key === "f" || e.key === "F") && !el.reader.hidden && !cmdkOpen) {
     e.preventDefault();
     setFocus(!el.reader.classList.contains("focus"));
     return;
   }
-  if ((e.metaKey || e.ctrlKey) && !e.altKey && (e.key === "k" || e.key === "K")) {
-    e.preventDefault();
-    el.q.focus();
-    return;
-  }
   if (e.key === "Escape") {
+    if (closeDeskLayer()) return;
     if (!el.fragSheet.hidden) {
       closeFragmentSheet();
       return;
@@ -7940,12 +8165,12 @@ document.addEventListener("keydown", (e) => {
     else if (!el.pairPage.hidden) closePair();
     else if (!el.authorPage.hidden) closeAuthor();
   }
-  if (e.key === "/" && document.activeElement !== el.q) {
+  if (e.key === "/" && document.activeElement !== el.q && !cmdkOpen) {
     e.preventDefault();
     el.q.focus();
   }
   // 详情页里 ← → 顺着读
-  if (!el.reader.hidden && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) {
+  if (!el.reader.hidden && !cmdkOpen && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) {
     if (e.key === "ArrowLeft") {
       e.preventDefault();
       navTo(-1);
@@ -7981,7 +8206,10 @@ el.readerClose.onclick = () => {
 el.fontMinus.onclick = () => bumpSize(-1);
 el.fontPlus.onclick = () => bumpSize(1);
 document.getElementById("fontBtn").onclick = cycleFont;
-el.focusBtn.onclick = () => setFocus(!el.reader.classList.contains("focus"));
+el.focusBtn.onclick = () => {
+  setFocus(!el.reader.classList.contains("focus"));
+  saveResume(state.current);
+};
 el.fhMinus.onclick = () => bumpSize(-1);
 el.fhPlus.onclick = () => bumpSize(1);
 el.fhExit.onclick = () => setFocus(false);
@@ -8512,45 +8740,607 @@ window.addEventListener("popstate", () => { routeFromHash(); setTimeout(setFolio
 
 
 
-/* v240 桌面窗口：纸色标题栏的拖动、缩放与三键 */
-(function initWindowChrome(){
+/* v245 桌面层：命令面板、标题栏菜单、贴靠、快捷键与失焦态 */
+let cmdkOpen = false;
+let cmdkIndex = -1;
+let cmdkItems = [];
+let cmdkPrevOverflow = "";
+let cmdkReturnFocus = null;
+let winMenuOpen = false;
+let helpOpen = false;
+let helpPrevOverflow = "";
+let helpReturnFocus = null;
+let aboutOpen = false;
+let aboutPrevOverflow = "";
+let aboutReturnFocus = null;
+let deskToastTimer = 0;
+
+function deskEl(id) { return document.getElementById(id); }
+
+function getChromeApi() {
+  return window.pywebview && window.pywebview.api ? window.pywebview.api : null;
+}
+
+function showDeskToast(text) {
+  const box = deskEl("deskToast");
+  if (!box) return;
+  box.textContent = text;
+  box.hidden = false;
+  clearTimeout(deskToastTimer);
+  deskToastTimer = setTimeout(() => { box.hidden = true; }, 1500);
+}
+
+function goHomeCommand() {
+  closeCmdk();
+  closeWinMenu();
+  closeHelp();
+  closeAbout();
+  hideRouteOverlays();
+  state.mode = "home";
+  state.genre = "精选";
+  state.q = "";
+  el.q.value = "";
+  el.clear.classList.remove("on");
+  setRouteHash("");
+  lastRoutedHash = "";
+  loadHome();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function goLibraryCommand() {
+  closeCmdk();
+  closeWinMenu();
+  closeHelp();
+  closeAbout();
+  hideRouteOverlays();
+  openLibraryChip("精选");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function goMapCommand() {
+  closeCmdk();
+  closeWinMenu();
+  closeHelp();
+  closeAbout();
+  hideRouteOverlays();
+  openLandscapeMap();
+}
+
+function goMineCommand() {
+  closeCmdk();
+  closeWinMenu();
+  closeHelp();
+  closeAbout();
+  hideRouteOverlays();
+  openMineTab("recent");
+}
+
+function goIndexCommand(name) {
+  closeCmdk();
+  closeWinMenu();
+  closeHelp();
+  closeAbout();
+  hideRouteOverlays();
+  openLibraryChip(name);
+}
+
+function goSearchCommand(term) {
+  closeCmdk();
+  closeWinMenu();
+  closeHelp();
+  closeAbout();
+  hideRouteOverlays();
+  if (term) searchTerm(term);
+  else {
+    el.q.focus();
+    el.q.select();
+  }
+}
+
+function quitDeskApp() {
+  const api = getChromeApi();
+  if (api && api.close) api.close();
+  else showDeskToast("请从桌面版退出诗屿");
+}
+
+const DESK_CMDS = [
+  { id: "home", group: "去往", mark: "卷", label: "展卷", hint: "回到今日首页", run: goHomeCommand },
+  { id: "library", group: "去往", mark: "书", label: "访书", hint: "进入诗库，按朝代和体裁翻", run: goLibraryCommand },
+  { id: "map", group: "去往", mark: "游", label: "卧游", hint: "打开诗地图", run: goMapCommand },
+  { id: "mine", group: "去往", mark: "案", label: "伏案", hint: "回到我的案头", run: goMineCommand },
+  { id: "theme", group: "索引", mark: "题", label: "主题", hint: "四时、节气与并称", run: () => goIndexCommand("主题") },
+  { id: "quotes", group: "索引", mark: "句", label: "名句", hint: "一页一句，翻到灯下", run: () => goIndexCommand("名句") },
+  { id: "moods", group: "索引", mark: "象", label: "意象", hint: "月、雪、舟、灯这些词", run: () => goIndexCommand("意象") },
+  { id: "fragments", group: "索引", mark: "断", label: "断简", hint: "一句未竟，半纸留白", run: () => goIndexCommand("断简") },
+  { id: "eyes", group: "索引", mark: "字", label: "字谱", hint: "从一个字走进一首诗", run: () => goIndexCommand("字谱") },
+  { id: "cipai", group: "索引", mark: "词", label: "词牌", hint: "按词牌看宋词", run: () => goIndexCommand("宋词") },
+  { id: "help", group: "工具", mark: "？", label: "键盘快捷键", hint: "看看还有哪些快路", keys: ["?"], run: openHelp },
+  { id: "about", group: "工具", mark: "屿", label: "关于诗屿", hint: "版本与这座小岛", run: openAbout },
+  { id: "quit", group: "工具", mark: "关", label: "退出诗屿", hint: "合上桌面上的这一页", keys: ["Alt", "F4"], run: quitDeskApp },
+];
+
+function fuzzyScore(text, q) {
+  if (!q) return 1;
+  const hay = String(text || "").toLowerCase();
+  const needle = q.toLowerCase();
+  const hit = hay.indexOf(needle);
+  if (hit >= 0) return 120 - Math.min(hit, 60);
+  let at = 0;
+  for (const ch of needle) {
+    at = hay.indexOf(ch, at);
+    if (at < 0) return -1;
+    at += 1;
+  }
+  return 40;
+}
+
+function openCmdk() {
+  closeWinMenu();
+  closeHelp(false);
+  closeAbout(false);
+  if (cmdkOpen) return;
+  const box = deskEl("cmdk");
+  const input = deskEl("cmdkInput");
+  if (!box || !input) return;
+  cmdkOpen = true;
+  cmdkReturnFocus = document.activeElement;
+  cmdkPrevOverflow = document.body.style.overflow;
+  document.body.style.overflow = "hidden";
+  box.hidden = false;
+  input.value = "";
+  input.setAttribute("aria-expanded", "true");
+  renderCmdk();
+  try { input.focus({ preventScroll: true }); } catch (_) {}
+  requestAnimationFrame(() => {
+    try { input.focus({ preventScroll: true }); } catch (_) {}
+  });
+  setTimeout(() => {
+    if (cmdkOpen) {
+      try { input.focus({ preventScroll: true }); } catch (_) {}
+    }
+  }, 60);
+}
+
+function closeCmdk(restoreFocus = true) {
+  const box = deskEl("cmdk");
+  const input = deskEl("cmdkInput");
+  if (!box || !cmdkOpen) return;
+  cmdkOpen = false;
+  box.hidden = true;
+  if (input) {
+    input.setAttribute("aria-expanded", "false");
+    input.blur();
+  }
+  if (cmdkPrevOverflow !== undefined) document.body.style.overflow = cmdkPrevOverflow;
+  if (restoreFocus && cmdkReturnFocus && cmdkReturnFocus.focus) {
+    const target = cmdkReturnFocus;
+    cmdkReturnFocus = null;
+    setTimeout(() => { try { target.focus({ preventScroll: true }); } catch (_) {} }, 0);
+  } else {
+    cmdkReturnFocus = null;
+  }
+}
+
+function toggleCmdk() {
+  if (cmdkOpen) closeCmdk();
+  else openCmdk();
+}
+
+function renderCmdk() {
+  const body = deskEl("cmdkBody");
+  const input = deskEl("cmdkInput");
+  if (!body || !input) return;
+  const q = input.value.trim();
+  const list = [];
+  if (q) {
+    list.push({
+      id: "search",
+      group: "检索",
+      mark: "寻",
+      label: `搜「${q}」`,
+      hint: "在诗 · 人 · 句里找",
+      score: 1,
+      run: () => goSearchCommand(q),
+    });
+  }
+  DESK_CMDS.forEach((cmd) => {
+    const score = fuzzyScore(`${cmd.label} ${cmd.hint} ${cmd.id}`, q);
+    if (score >= 0) list.push({ ...cmd, score });
+  });
+  list.sort((a, b) => (b.score || 0) - (a.score || 0));
+  const groups = ["去往", "索引", "工具", "检索"];
+  const picked = list.slice(0, 16).sort((a, b) => {
+    const ga = groups.indexOf(a.group);
+    const gb = groups.indexOf(b.group);
+    return ga === gb ? (b.score || 0) - (a.score || 0) : ga - gb;
+  });
+
+  body.innerHTML = "";
+  cmdkItems = [];
+  cmdkIndex = -1;
+  if (!picked.length) {
+    const empty = document.createElement("div");
+    empty.className = "cmdk-empty";
+    empty.textContent = "此页未寻见。换一个字，或回书目间走走。";
+    body.appendChild(empty);
+    return;
+  }
+  let group = "";
+  picked.forEach((cmd) => {
+    if (cmd.group !== group) {
+      group = cmd.group;
+      const head = document.createElement("div");
+      head.className = "cmdk-group";
+      head.textContent = group;
+      body.appendChild(head);
+    }
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cmdk-item";
+    btn.setAttribute("role", "option");
+    btn.dataset.index = String(cmdkItems.length);
+    const mark = document.createElement("span");
+    mark.className = "cmdk-mark";
+    mark.textContent = cmd.mark || "·";
+    const copy = document.createElement("span");
+    copy.className = "cmdk-copy";
+    const label = document.createElement("span");
+    label.className = "cmdk-label";
+    label.textContent = cmd.label;
+    const hint = document.createElement("span");
+    hint.className = "cmdk-hint";
+    hint.textContent = cmd.hint || "";
+    copy.append(label, hint);
+    btn.append(mark, copy);
+    if (cmd.keys && cmd.keys.length) {
+      const keys = document.createElement("span");
+      keys.className = "cmdk-keys";
+      cmd.keys.forEach((k) => {
+        const kk = document.createElement("kbd");
+        kk.textContent = k;
+        keys.appendChild(kk);
+      });
+      btn.appendChild(keys);
+    }
+    btn.addEventListener("mousemove", () => selectCmdk(Number(btn.dataset.index)));
+    btn.addEventListener("click", () => runCmdk(cmd));
+    body.appendChild(btn);
+    cmdkItems.push({ cmd, node: btn });
+  });
+  selectCmdk(0);
+}
+
+function selectCmdk(index) {
+  if (!cmdkItems.length) return;
+  cmdkIndex = (index + cmdkItems.length) % cmdkItems.length;
+  cmdkItems.forEach((item, i) => {
+    const on = i === cmdkIndex;
+    item.node.classList.toggle("on", on);
+    item.node.setAttribute("aria-selected", on ? "true" : "false");
+  });
+  const node = cmdkItems[cmdkIndex].node;
+  if (node && node.scrollIntoView) node.scrollIntoView({ block: "nearest" });
+}
+
+function runCmdk(cmd) {
+  if (!cmd || !cmd.run) return;
+  const fn = cmd.run;
+  closeCmdk(false);
+  fn();
+}
+
+function openHelp() {
+  closeCmdk(false);
+  closeWinMenu();
+  closeAbout(false);
+  if (helpOpen) return;
+  const box = deskEl("helpSheet");
+  if (!box) return;
+  helpOpen = true;
+  helpReturnFocus = document.activeElement;
+  helpPrevOverflow = document.body.style.overflow;
+  document.body.style.overflow = "hidden";
+  box.hidden = false;
+  const close = box.querySelector(".desk-close");
+  if (close) close.focus();
+}
+
+function closeHelp(restoreFocus = true) {
+  const box = deskEl("helpSheet");
+  if (!box || !helpOpen) return;
+  helpOpen = false;
+  box.hidden = true;
+  document.body.style.overflow = helpPrevOverflow;
+  if (restoreFocus && helpReturnFocus && helpReturnFocus.focus) {
+    const target = helpReturnFocus;
+    helpReturnFocus = null;
+    setTimeout(() => { try { target.focus({ preventScroll: true }); } catch (_) {} }, 0);
+  } else {
+    helpReturnFocus = null;
+  }
+}
+
+function toggleHelp() {
+  if (helpOpen) closeHelp();
+  else openHelp();
+}
+
+function openAbout() {
+  closeCmdk(false);
+  closeWinMenu();
+  closeHelp(false);
+  if (aboutOpen) return;
+  const box = deskEl("aboutSheet");
+  if (!box) return;
+  aboutOpen = true;
+  aboutReturnFocus = document.activeElement;
+  aboutPrevOverflow = document.body.style.overflow;
+  document.body.style.overflow = "hidden";
+  box.hidden = false;
+  const close = box.querySelector(".desk-close");
+  if (close) close.focus();
+}
+
+function closeAbout(restoreFocus = true) {
+  const box = deskEl("aboutSheet");
+  if (!box || !aboutOpen) return;
+  aboutOpen = false;
+  box.hidden = true;
+  document.body.style.overflow = aboutPrevOverflow;
+  if (restoreFocus && aboutReturnFocus && aboutReturnFocus.focus) {
+    const target = aboutReturnFocus;
+    aboutReturnFocus = null;
+    setTimeout(() => { try { target.focus({ preventScroll: true }); } catch (_) {} }, 0);
+  } else {
+    aboutReturnFocus = null;
+  }
+}
+
+function closeDeskLayer() {
+  if (winMenuOpen) { closeWinMenu(); return true; }
+  if (cmdkOpen) { closeCmdk(); return true; }
+  if (helpOpen) { closeHelp(); return true; }
+  if (aboutOpen) { closeAbout(); return true; }
+  return false;
+}
+
+function placeWinMenu(x, y) {
+  const menu = deskEl("winMenu");
+  if (!menu) return;
+  const pad = 8;
+  const w = 224;
+  const h = 198;
+  menu.style.left = Math.min(Math.max(pad, x), innerWidth - w - pad) + "px";
+  menu.style.top = Math.min(Math.max(pad + 34, y), innerHeight - h - pad) + "px";
+}
+
+function openWinMenu(x, y) {
+  const menu = deskEl("winMenu");
+  const btn = deskEl("winMenuBtn");
+  if (!menu) return;
+  closeCmdk(false);
+  closeHelp(false);
+  closeAbout(false);
+  menu.hidden = false;
+  winMenuOpen = true;
+  if (btn) btn.setAttribute("aria-expanded", "true");
+  if (Number.isFinite(x) && Number.isFinite(y)) placeWinMenu(x, y);
+  else if (btn) {
+    const r = btn.getBoundingClientRect();
+    placeWinMenu(r.left, r.bottom + 5);
+  }
+}
+
+function closeWinMenu() {
+  const menu = deskEl("winMenu");
+  const btn = deskEl("winMenuBtn");
+  if (!menu) return;
+  menu.hidden = true;
+  winMenuOpen = false;
+  if (btn) btn.setAttribute("aria-expanded", "false");
+}
+
+function toggleWinMenu() {
+  if (winMenuOpen) closeWinMenu();
+  else openWinMenu();
+}
+
+(function initDesktopExperience() {
   const root = document.documentElement;
-  if (!root.dataset.desktop) return;
+  const isDesktop = !!root.dataset.desktop;
+  const syncActive = () => { root.dataset.windowActive = document.hasFocus() ? "1" : "0"; };
+  syncActive();
+  window.addEventListener("focus", syncActive);
+  window.addEventListener("blur", syncActive);
+
+  // 命令面板：输入、方向键、回车、Esc
+  const cmdk = deskEl("cmdk");
+  const cmdkInput = deskEl("cmdkInput");
+  if (cmdk && cmdkInput) {
+    cmdk.addEventListener("click", (e) => {
+      if (e.target.hasAttribute("data-cmdk-close")) closeCmdk();
+    });
+    cmdkInput.addEventListener("input", renderCmdk);
+    cmdkInput.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        e.stopPropagation();
+        selectCmdk(cmdkIndex + 1);
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        e.stopPropagation();
+        selectCmdk(cmdkIndex - 1);
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        e.stopPropagation();
+        if (cmdkItems[cmdkIndex]) runCmdk(cmdkItems[cmdkIndex].cmd);
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        closeCmdk();
+      }
+    });
+  }
+
+  if (cmdk) {
+    cmdk.querySelectorAll("[data-cmdk-close]").forEach((n) => {
+      n.addEventListener("click", closeCmdk);
+    });
+  }
+
+  // 快捷键与关于：共用纸色弹层
+  const helpSheet = deskEl("helpSheet");
+  if (helpSheet) {
+    helpSheet.querySelectorAll("[data-help-close]").forEach((n) => n.addEventListener("click", closeHelp));
+  }
+  const aboutSheet = deskEl("aboutSheet");
+  if (aboutSheet) {
+    aboutSheet.querySelectorAll("[data-about-close]").forEach((n) => n.addEventListener("click", closeAbout));
+  }
+
+  if (!isDesktop) return;
+
+  // 标题栏菜单
+  const menuBtn = deskEl("winMenuBtn");
+  const menu = deskEl("winMenu");
+  if (menuBtn && menu) {
+    menuBtn.addEventListener("mousedown", (e) => e.stopPropagation());
+    menuBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      toggleWinMenu();
+    });
+    menu.addEventListener("click", (e) => {
+      const item = e.target.closest("[data-win-menu]");
+      if (!item) return;
+      const action = item.dataset.winMenu;
+      closeWinMenu();
+      if (action === "cmdk") openCmdk();
+      else if (action === "help") openHelp();
+      else if (action === "about") openAbout();
+      else if (action === "quit") quitDeskApp();
+    });
+    document.addEventListener("pointerdown", (e) => {
+      if (!winMenuOpen) return;
+      if (menu.contains(e.target) || menuBtn.contains(e.target)) return;
+      closeWinMenu();
+    });
+  }
+
+  // 右键标题栏也像桌面应用一样，弹出同一份菜单
+  const bar = deskEl("winbar");
+  if (bar) {
+    bar.addEventListener("contextmenu", (e) => {
+      if (e.target.closest(".winbar-controls")) return;
+      e.preventDefault();
+      openWinMenu(e.clientX, e.clientY);
+    });
+  }
+
+  // 窗口 API 就绪后，接管拖动、缩放、三键和贴靠
+  let booted = false;
   const boot = () => {
-    if (!window.pywebview || !window.pywebview.api) return;
-    const api = window.pywebview.api;
-    const bar = document.getElementById('winbar');
-    const maxBtn = document.getElementById('winMax');
-    if (!bar || !maxBtn) return;
+    if (booted) return;
+    const api = getChromeApi();
+    if (!api) return;
+    booted = true;
+    const maxBtn = deskEl("winMax");
+    const minBtn = deskEl("winMin");
+    const closeBtn = deskEl("winClose");
+    const snapMenu = deskEl("winSnapMenu");
+    const snapAnchor = deskEl("winSnapAnchor");
+    if (!maxBtn || !bar) return;
+
     const applyMax = (v) => {
-      if (typeof v === 'boolean') root.dataset.maximized = v ? '1' : '0';
-      maxBtn.title = root.dataset.maximized === '1' ? '还原' : '最大化';
-      maxBtn.setAttribute('aria-label', maxBtn.title);
+      if (typeof v === "boolean") root.dataset.maximized = v ? "1" : "0";
+      const on = root.dataset.maximized === "1";
+      maxBtn.title = on ? "还原" : "最大化";
+      maxBtn.setAttribute("aria-label", maxBtn.title);
     };
-    new MutationObserver(() => applyMax()).observe(root, {attributes:true, attributeFilter:['data-maximized']});
+    new MutationObserver(() => applyMax()).observe(root, { attributes: true, attributeFilter: ["data-maximized"] });
     applyMax();
     if (api.is_maximized) api.is_maximized().then(applyMax).catch(() => {});
-    bar.addEventListener('mousedown', (e) => {
-      if (e.button !== 0 || e.target.closest('.winbar-controls')) return;
+
+    bar.addEventListener("mousedown", (e) => {
+      if (e.button !== 0 || e.target.closest(".winbar-controls, #winMenuBtn")) return;
       e.preventDefault();
       api.start_drag();
     });
-    bar.addEventListener('dblclick', (e) => {
-      if (e.target.closest('.winbar-controls')) return;
+    bar.addEventListener("dblclick", (e) => {
+      if (e.target.closest(".winbar-controls, #winMenuBtn")) return;
       api.toggle_max().then(applyMax).catch(() => {});
     });
-    document.getElementById('winMin').addEventListener('click', () => api.minimize());
-    maxBtn.addEventListener('click', () => api.toggle_max().then(applyMax).catch(() => {}));
-    document.getElementById('winClose').addEventListener('click', () => api.close());
-    document.querySelectorAll('.win-resize').forEach((el) => {
-      el.addEventListener('mousedown', (e) => {
+    if (minBtn) minBtn.addEventListener("click", () => api.minimize());
+    if (closeBtn) closeBtn.addEventListener("click", () => api.close());
+
+    let snapShowTimer = 0;
+    let snapHideTimer = 0;
+    const closeSnap = () => {
+      clearTimeout(snapShowTimer);
+      clearTimeout(snapHideTimer);
+      if (snapMenu) snapMenu.hidden = true;
+      maxBtn.setAttribute("aria-expanded", "false");
+    };
+    const showSnapNow = () => {
+      if (!snapMenu || !api.snap) return;
+      clearTimeout(snapShowTimer);
+      clearTimeout(snapHideTimer);
+      snapMenu.hidden = false;
+      maxBtn.setAttribute("aria-expanded", "true");
+    };
+    const queueSnap = () => {
+      if (!snapMenu || !api.snap) return;
+      clearTimeout(snapShowTimer);
+      clearTimeout(snapHideTimer);
+      snapShowTimer = setTimeout(showSnapNow, 320);
+    };
+    const queueCloseSnap = () => {
+      clearTimeout(snapShowTimer);
+      clearTimeout(snapHideTimer);
+      snapHideTimer = setTimeout(closeSnap, 220);
+    };
+    if (snapAnchor && snapMenu) {
+      snapAnchor.addEventListener("mouseenter", queueSnap);
+      snapAnchor.addEventListener("mouseleave", queueCloseSnap);
+      snapMenu.addEventListener("mouseenter", () => {
+        clearTimeout(snapHideTimer);
+      });
+      snapMenu.addEventListener("mouseleave", queueCloseSnap);
+      snapMenu.querySelectorAll("[data-snap]").forEach((b) => {
+        b.addEventListener("click", () => {
+          const zone = b.dataset.snap;
+          const label = { left: "左半屏", right: "右半屏", top: "上半屏", bottom: "下半屏" }[zone] || "贴靠";
+          closeSnap();
+          api.snap(zone).then((ok) => {
+            if (!ok) return;
+            showDeskToast("已贴靠 · " + label);
+            setTimeout(() => { if (api.is_maximized) api.is_maximized().then(applyMax).catch(() => {}); }, 120);
+          }).catch(() => {});
+        });
+      });
+      maxBtn.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          showSnapNow();
+        }
+      });
+    }
+    maxBtn.addEventListener("click", () => {
+      closeSnap();
+      api.toggle_max().then(applyMax).catch(() => {});
+    });
+
+    document.querySelectorAll(".win-resize").forEach((el) => {
+      el.addEventListener("mousedown", (e) => {
         if (e.button !== 0) return;
         e.preventDefault();
         api.start_resize(el.dataset.edge);
       });
     });
   };
-  if (window.pywebview && window.pywebview.api) boot();
-  else window.addEventListener('pywebviewready', boot, {once:true});
+  if (getChromeApi()) boot();
+  else window.addEventListener("pywebviewready", boot, { once: true });
 })();
+
+
 

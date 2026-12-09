@@ -211,8 +211,8 @@ def check_v184_reads():
     status, _, body = fetch("/")
     require(status == 200, "/ 返回 %s" % status)
     index = body.decode("utf-8")
-    require("style.css?v=240" in index and "app.js?v=240" in index,
-            "index.html 未切到 v240 缓存号")
+    require("style.css?v=247" in index and "app.js?v=247" in index,
+            "index.html 未切到 v247 缓存号")
 
     status, _, body = fetch("/app.js")
     require(status == 200, "app.js 返回 %s" % status)
@@ -343,8 +343,8 @@ def check_v187_paper_light():
     require(status == 200, "/ 返回 %s" % status)
     index = body.decode("utf-8")
     require('id="rLight"' in index, "index.html 缺少 v187 纸光层")
-    require("style.css?v=240" in index and "app.js?v=240" in index,
-            "index.html 未切到 v240 缓存号")
+    require("style.css?v=247" in index and "app.js?v=247" in index,
+            "index.html 未切到 v247 缓存号")
 
     moon = get_json("/api/poem?id=312139")
     lamp = get_json("/api/poem?id=345238")
@@ -836,10 +836,10 @@ def check_v197_page_art():
         require(needle in css, "style.css 缺少 v197 契约：%s" % needle)
 
     scenes = get_json("/data/scenes.json")
-    require(len(scenes) == 262, "诗境图应为 262 张，实际 %s" % len(scenes))
+    require(len(scenes) == 322, "诗境图应为 322 张，实际 %s" % len(scenes))
     quotes = get_json("/api/quotes").get("quotes") or []
     direct = [q for q in quotes if q.get("id") is not None and str(q["id"]) in scenes]
-    require(len(quotes) == 241 and len(direct) == 193,
+    require(len(quotes) == 241 and len(direct) == 199,
             "名句直接场景数不对：%s / %s" % (len(direct), len(quotes)))
 
     status, _, body = fetch("/scenes/scene-moon-card.webp")
@@ -863,8 +863,8 @@ def check_v204_moods():
     status, _, body = fetch("/")
     require(status == 200, "/ 返回 %s" % status)
     index = body.decode("utf-8")
-    require("style.css?v=240" in index and "app.js?v=240" in index,
-            "index.html 未切到 v240 缓存号")
+    require("style.css?v=247" in index and "app.js?v=247" in index,
+            "index.html 未切到 v247 缓存号")
 
     status, _, body = fetch("/app.js")
     require(status == 200, "app.js 返回 %s" % status)
@@ -961,8 +961,8 @@ def check_v206_moods():
     status, _, body = fetch("/")
     require(status == 200, "/ 返回 %s" % status)
     index = body.decode("utf-8")
-    require("style.css?v=240" in index and "app.js?v=240" in index,
-            "index.html 未切到 v240 缓存号")
+    require("style.css?v=247" in index and "app.js?v=247" in index,
+            "index.html 未切到 v247 缓存号")
 
     status, _, body = fetch("/app.js")
     require(status == 200, "app.js 返回 %s" % status)
@@ -1018,8 +1018,8 @@ def check_v206_imagery():
     status, _, body = fetch("/")
     require(status == 200, "/ 返回 %s" % status)
     index = body.decode("utf-8")
-    require("style.css?v=240" in index and "app.js?v=240" in index,
-            "index.html 未切到 v240 缓存号")
+    require("style.css?v=247" in index and "app.js?v=247" in index,
+            "index.html 未切到 v247 缓存号")
 
     status, _, body = fetch("/app.js")
     require(status == 200, "app.js 返回 %s" % status)
@@ -1203,7 +1203,7 @@ def check_v214_polish():
     status, _, body = fetch("/")
     require(status == 200, "/ 返回 %s" % status)
     index = body.decode("utf-8")
-    for needle in ('id="toTop"', "style.css?v=240", "app.js?v=240"):
+    for needle in ('id="toTop"', "style.css?v=247", "app.js?v=247"):
         require(needle in index, "index.html 缺少 v214 收口：%s" % needle)
 
     status, _, body = fetch("/style.css")
@@ -1274,7 +1274,7 @@ def check_v223_finish():
     status, _, body = fetch("/")
     require(status == 200, "/ 返回 %s" % status)
     index = body.decode("utf-8")
-    for needle in ("style.css?v=240", "app.js?v=240"):
+    for needle in ("style.css?v=247", "app.js?v=247"):
         require(needle in index, "index.html 缺少 v232 缓存号：%s" % needle)
     require("v=223" not in index, "index.html 仍残留 v223 缓存号")
 
@@ -1384,8 +1384,8 @@ def check_v227_fixes():
     status, _, body = fetch("/")
     require(status == 200, "/ 返回 %s" % status)
     index = body.decode("utf-8")
-    require("style.css?v=240" in index and "app.js?v=240" in index,
-            "index.html 未切到 v240 缓存号")
+    require("style.css?v=247" in index and "app.js?v=247" in index,
+            "index.html 未切到 v247 缓存号")
     require('id="placeHeadScroll"' in index, "index.html 缺逐地引首节点")
     require('width="2940" height="316"' in index, "逐地引首尺寸标注不对")
     require("place-head-color.webp" not in index, "index.html 仍引用 v226 共用引首")
@@ -1434,8 +1434,8 @@ def check_v227_fixes():
 
 def check_v228_search_flower():
     """v228：检索花移入笺内，换胭脂梅；冬季页边朱萼提亮。"""
-    status, headers, body = fetch("/style.css?v=240")
-    require(status == 200, "style.css?v=240 未正常返回（status=%s）" % status)
+    status, headers, body = fetch("/style.css?v=247")
+    require(status == 200, "style.css?v=247 未正常返回（status=%s）" % status)
     css = body.decode("utf-8", "replace")
     require(".topbar .search-wrap .search-plum" in css, "style.css 缺少检索花收口选择器")
     require("right:30px" in css, "检索花未移到笺内右端")
@@ -1453,14 +1453,14 @@ def check_v228_search_flower():
 
 def check_v229_dots_empty():
     """v229：圈点空态收紧留白，1293×765 首屏说明离开底边。"""
-    status, _, body = fetch("/style.css?v=240")
-    require(status == 200, "style.css?v=240 未正常返回（status=%s）" % status)
+    status, _, body = fetch("/style.css?v=247")
+    require(status == 200, "style.css?v=247 未正常返回（status=%s）" % status)
     css = body.decode("utf-8", "replace")
     require(".empty.dots-empty{padding:18px 0 28px;gap:12px}" in css,
             "style.css 缺少 v229 圈点空态留白")
 
-    status, _, body = fetch("/app.js?v=240")
-    require(status == 200, "app.js?v=240 未正常返回（status=%s）" % status)
+    status, _, body = fetch("/app.js?v=247")
+    require(status == 200, "app.js?v=247 未正常返回（status=%s）" % status)
     js = body.decode("utf-8", "replace")
     require('el.empty.classList.add("dots-empty")' in js, "app.js 未标圈点空态")
     require('el.empty.classList.remove("dots-empty")' in js, "app.js 未清圈点空态")
@@ -1468,8 +1468,8 @@ def check_v229_dots_empty():
 
 def check_v230_art():
     """v230/v232：岁时八物象、岁时页首去白框。"""
-    status, _, body = fetch("/style.css?v=240")
-    require(status == 200, "style.css?v=240 未正常返回（status=%s）" % status)
+    status, _, body = fetch("/style.css?v=247")
+    require(status == 200, "style.css?v=247 未正常返回（status=%s）" % status)
     css = body.decode("utf-8", "replace")
     require("grid-template-columns:80px minmax(0,1fr)" in css,
             "style.css 缺少 v230 节日卡双栏布局")
@@ -1477,8 +1477,8 @@ def check_v230_art():
     require(".list-head.solar-head .solar-frontis img" in css,
             "style.css 缺少 v230 岁时页首羽化")
 
-    status, _, body = fetch("/app.js?v=240")
-    require(status == 200, "app.js?v=240 未正常返回（status=%s）" % status)
+    status, _, body = fetch("/app.js?v=247")
+    require(status == 200, "app.js?v=247 未正常返回（status=%s）" % status)
     js = body.decode("utf-8", "replace")
     require("ERA_ART" in js, "app.js 未接时代册页")
     require("FESTIVAL_ART" in js, "app.js 未接节令物象")
@@ -1504,16 +1504,16 @@ def check_v230_art():
 
 def check_v232_era_plates():
     """v232：诗与时代改为八段各一景，按唐、宋、元、清四章排成册页年表。"""
-    status, _, body = fetch("/style.css?v=240")
-    require(status == 200, "style.css?v=240 未正常返回（status=%s）" % status)
+    status, _, body = fetch("/style.css?v=247")
+    require(status == 200, "style.css?v=247 未正常返回（status=%s）" % status)
     css = body.decode("utf-8", "replace")
     require(".era-art img" in css, "style.css 缺少时代册页图")
     require(".era-group-head" in css, "style.css 缺少时代分章标题")
     require(".era-top-label" in css and ".era-top-grid" in css, "style.css 缺少代表诗人栏")
     require(".era-group-note" in css and ".era-group-title" in css, "style.css 缺少章首短注")
 
-    status, _, body = fetch("/app.js?v=240")
-    require(status == 200, "app.js?v=240 未正常返回（status=%s）" % status)
+    status, _, body = fetch("/app.js?v=247")
+    require(status == 200, "app.js?v=247 未正常返回（status=%s）" % status)
     js = body.decode("utf-8", "replace")
     require("ERA_ART" in js, "app.js 缺少时代册页映射")
     require("ERA_GROUPS" in js, "app.js 缺少唐、宋、元、清分章")
@@ -1532,13 +1532,13 @@ def check_v232_era_plates():
 
 def check_v233_seals():
     """v233：全站朱印统一为印泥底纹、纸白字、手压边。"""
-    status, _, body = fetch("/style.css?v=240")
-    require(status == 200, "style.css?v=240 未正常返回（status=%s）" % status)
+    status, _, body = fetch("/style.css?v=247")
+    require(status == 200, "style.css?v=247 未正常返回（status=%s）" % status)
     css = body.decode("utf-8", "replace")
     require("v233" in css and "seal-plate.webp" in css, "style.css 缺少 v233 朱印样式")
     for cls in (".author-seal", ".page-edge-seal", ".hd-art-index", ".mood-name-mark", ".mood-seal"):
         require(cls in css, "style.css 缺少朱印选择器：%s" % cls)
-    status, headers, body = fetch("/scenes/seal-plate.webp?v=240")
+    status, headers, body = fetch("/scenes/seal-plate.webp?v=247")
     require(status == 200, "seal-plate.webp 未正常返回（status=%s）" % status)
     require("image/webp" in (headers.get("Content-Type") or ""), "seal-plate.webp MIME 不是 image/webp")
     require(len(body) > 5_000, "seal-plate.webp 过小：%s 字节" % len(body))
@@ -1546,8 +1546,8 @@ def check_v233_seals():
 
 def check_v235_art():
     """v235：地点小景去遮罩，诗人六景、二十诗境与精选卷首入库。"""
-    status, _, body = fetch("/style.css?v=240")
-    require(status == 200, "style.css?v=240 未正常返回（status=%s）" % status)
+    status, _, body = fetch("/style.css?v=247")
+    require(status == 200, "style.css?v=247 未正常返回（status=%s）" % status)
     css = body.decode("utf-8", "replace")
     m = re.search(r"\.lib-frontis img\{([^}]*)\}", css)
     require(m is not None, "style.css 缺少 .lib-frontis img 规则")
@@ -1566,29 +1566,29 @@ def check_v235_art():
     require(".cipai-frontis.is-alpha img" in css and "mask-image:none" in css,
             "词牌目录页缺少 is-alpha 去遮罩规则")
 
-    status, _, body = fetch("/app.js?v=240")
-    require(status == 200, "app.js?v=240 未正常返回（status=%s）" % status)
+    status, _, body = fetch("/app.js?v=247")
+    require(status == 200, "app.js?v=247 未正常返回（status=%s）" % status)
     js = body.decode("utf-8", "replace")
     for slug in ("hanshi", "yuanqu", "jingxuan", "chuci", "qingci"):
         require("/scenes/frontis/%s.webp" % slug in js, "app.js 缺少体裁卷首 %s" % slug)
     for name in ("shore", "moon", "mountain", "window", "boat", "frontier"):
         path = "/scenes/author-fallback/%s.webp" % name
         require(path in js, "app.js 缺少诗人通用小景 %s" % path)
-    require("/scenes/place-frontis/${slug}.webp?v=240" in js,
+    require("/scenes/place-frontis/${slug}.webp?v=247" in js,
             "app.js 地点小景未切到 v235 新目录")
-    require("is-alpha" in js and "frontis/songci.webp?v=240" in js,
+    require("is-alpha" in js and "frontis/songci.webp?v=247" in js,
             "词牌目录页未切到 songci 羽化图")
 
     slugs = ["bashu", "bianjing", "changan", "guilin", "huainan", "jiangnan",
              "jiangzhou", "jinling", "liangzhou", "lingnan", "luoyang", "qilu",
              "saiwai", "sanxia", "taiyuan", "taoyuan", "xiangyang", "xiaoxiang", "youyan"]
     for slug in slugs:
-        status, headers, body = fetch("/scenes/place-head/%s.webp?v=240" % slug)
+        status, headers, body = fetch("/scenes/place-head/%s.webp?v=247" % slug)
         require(status == 200, "%s 页首未正常返回（status=%s）" % (slug, status))
         require("image/webp" in (headers.get("Content-Type") or ""), "%s 页首 MIME 不是 image/webp" % slug)
         require(len(body) > 100_000, "%s 页首仍偏小（%s 字节），可能不是高清版" % (slug, len(body)))
 
-        status, headers, body = fetch("/scenes/place-frontis/%s.webp?v=240" % slug)
+        status, headers, body = fetch("/scenes/place-frontis/%s.webp?v=247" % slug)
         require(status == 200, "%s 地点小景未正常返回（status=%s）" % (slug, status))
         require("image/webp" in (headers.get("Content-Type") or ""), "%s 地点小景 MIME 不是 image/webp" % slug)
         require(len(body) > 60_000, "%s 地点小景过小（%s 字节）" % (slug, len(body)))
@@ -1599,7 +1599,7 @@ def check_v235_art():
               "qingci", "hanshi", "quanku", "jingxuan"]
     bodies = []
     for slug in genres:
-        status, headers, body = fetch("/scenes/frontis/%s.webp?v=240" % slug)
+        status, headers, body = fetch("/scenes/frontis/%s.webp?v=247" % slug)
         require(status == 200, "%s 体裁卷首未正常返回（status=%s）" % (slug, status))
         require("image/webp" in (headers.get("Content-Type") or ""), "%s 体裁卷首 MIME 不是 image/webp" % slug)
         require(len(body) > 20_000, "%s 体裁卷首过小：%s 字节" % (slug, len(body)))
@@ -1609,7 +1609,7 @@ def check_v235_art():
             "精选卷首仍是旧图或压缩过小")
 
     for name in ("shore", "moon", "mountain", "window", "boat", "frontier"):
-        status, headers, body = fetch("/scenes/author-fallback/%s.webp?v=240" % name)
+        status, headers, body = fetch("/scenes/author-fallback/%s.webp?v=247" % name)
         require(status == 200, "%s 诗人小景未正常返回（status=%s）" % (name, status))
         require("image/webp" in (headers.get("Content-Type") or ""), "%s 诗人小景 MIME 不是 image/webp" % name)
         require(len(body) > 80_000, "%s 诗人小景过小（%s 字节）" % (name, len(body)))
@@ -1618,13 +1618,13 @@ def check_v235_art():
            "312135", "312154", "333400", "333286", "333294", "333457", "333452",
            "312111", "345105", "311912", "345148", "312187", "311837"]
     for sid in ids:
-        status, headers, body = fetch("/scenes/%s.webp?v=240" % sid)
+        status, headers, body = fetch("/scenes/%s.webp?v=247" % sid)
         require(status == 200, "%s 诗境未正常返回（status=%s）" % (sid, status))
         require("image/webp" in (headers.get("Content-Type") or ""), "%s 诗境 MIME 不是 image/webp" % sid)
         require(len(body) > 100_000, "%s 诗境过小（%s 字节）" % (sid, len(body)))
 
     scenes = json.load(open(os.path.join(ROOT, "static", "data", "scenes.json"), encoding="utf-8"))
-    require(len(scenes) == 262, "scenes.json 条数不对：%s" % len(scenes))
+    require(len(scenes) == 322, "scenes.json 条数不对：%s" % len(scenes))
     for sid in ids:
         require(sid in scenes, "scenes.json 缺少诗境 %s" % sid)
         require(scenes[sid].get("src") == "/scenes/%s.webp" % sid,
@@ -1646,7 +1646,7 @@ def check_v237_art():
         "333335", "333498", "333369", "333525", "333447", "333361",
     ]
     scenes = json.load(open(os.path.join(ROOT, "static", "data", "scenes.json"), encoding="utf-8"))
-    require(len(scenes) == 262, "v237 后 scenes.json 应为 262 条，实际 %s" % len(scenes))
+    require(len(scenes) == 322, "v242 后 scenes.json 应为 322 条，实际 %s" % len(scenes))
     for sid in scene_ids:
         require(sid in scenes, "scenes.json 缺少 v237 诗境 %s" % sid)
         require(scenes[sid].get("src") == "/scenes/%s.webp" % sid,
@@ -1659,36 +1659,74 @@ def check_v237_art():
                 "v237 诗境 %s 不是 WebP 容器" % sid)
 
     for sid in ("311829", "312157", "333397"):
-        status, headers, body = fetch("/scenes/%s.webp?v=240" % sid)
+        status, headers, body = fetch("/scenes/%s.webp?v=247" % sid)
         require(status == 200, "v237 诗境 %s 未正常返回（status=%s）" % (sid, status))
         require("image/webp" in (headers.get("Content-Type") or ""),
                 "v237 诗境 %s MIME 不是 image/webp" % sid)
         require(len(body) > 100_000, "v237 诗境 %s 过小（%s 字节）" % (sid, len(body)))
 
 
+def check_v242_art():
+    """v242：再补六十首诗境（唐诗三十、宋词三十），全部 1472×700 WebP。"""
+    scene_ids = [
+        "312153", "312075", "345177", "311986", "312081", "311996",
+        "345129", "311958", "312143", "312011", "312124", "312098",
+        "311968", "345264", "345183", "311937", "312001", "312095",
+        "311978", "311993", "311966", "311964", "311889", "312158",
+        "312148", "312134", "311850", "311864", "312072", "312060",
+        "333272", "333269", "333282", "333278", "333251", "333257",
+        "333254", "333252", "333379", "333386", "333377", "333382",
+        "333380", "333477", "333489", "333491", "333490", "333402",
+        "333401", "333394", "333462", "333461", "333367", "333513",
+        "333360", "333505", "333504", "333521", "333516", "333497",
+    ]
+    scenes = json.load(open(os.path.join(ROOT, "static", "data", "scenes.json"), encoding="utf-8"))
+    require(len(scenes) == 322, "v242 后 scenes.json 应为 322 条，实际 %s" % len(scenes))
+    for sid in scene_ids:
+        require(sid in scenes, "scenes.json 缺少 v242 诗境 %s" % sid)
+        require(scenes[sid].get("src") == "/scenes/%s.webp" % sid,
+                "v242 诗境 %s 的 src 不对" % sid)
+        p = os.path.join(ROOT, "static", "scenes", sid + ".webp")
+        require(os.path.isfile(p), "缺少 v242 诗境文件 %s" % sid)
+        require(os.path.getsize(p) > 100_000, "v242 诗境 %s 过小" % sid)
+        head = open(p, "rb").read(12)
+        require(head[:4] == b"RIFF" and head[8:12] == b"WEBP",
+                "v242 诗境 %s 不是 WebP 容器" % sid)
+
+    for sid in ("312153", "345129", "311968", "333272", "333497"):
+        status, headers, body = fetch("/scenes/%s.webp?v=247" % sid)
+        require(status == 200, "v242 诗境 %s 未正常返回（status=%s）" % (sid, status))
+        require("image/webp" in (headers.get("Content-Type") or ""),
+                "v242 诗境 %s MIME 不是 image/webp" % sid)
+        require(len(body) > 100_000, "v242 诗境 %s 过小（%s 字节）" % (sid, len(body)))
+
+
 def check_v238_theme():
     """v238：主题页「本季诗选」恢复 1472:700 全幅，不再用 16:9 裁横图。"""
-    status, _, css = fetch("/style.css?v=240")
-    require(status == 200, "style.css?v=240 未正常返回（status=%s）" % status)
+    status, _, css = fetch("/style.css?v=247")
+    require(status == 200, "style.css?v=247 未正常返回（status=%s）" % status)
     css = css.decode("utf-8")
     require(".season-poem-img{display:block;line-height:0;aspect-ratio:1472/700" in css,
             "主题诗选卡未按 1472:700 显示")
-    status, _, js = fetch("/app.js?v=240")
-    require(status == 200, "app.js?v=240 未正常返回（status=%s）" % status)
+    status, _, js = fetch("/app.js?v=247")
+    require(status == 200, "app.js?v=247 未正常返回（status=%s）" % status)
     js = js.decode("utf-8")
     require("theme-winter-inset.webp" not in js,
             "主题诗选仍在使用竖版 inset 图")
 
 
-def check_v240_reader():
-    """v240：阅读页静态诗境、键盘提示、宽屏断点、札记导出与自绘窗栏。"""
+def check_v244_chrome():
+    """v244：标题栏印章换宋体与浅朱色，并回归品牌对齐、菜单、贴靠与自绘窗栏。"""
     status, _, body = fetch("/")
     require(status == 200, "/ 返回 %s" % status)
     index = body.decode("utf-8")
     for needle in ('id="readerKeyHint"', 'id="focusHint"', 'id="winbar"',
                    'id="winbarDrag"', 'id="winMin"', 'id="winMax"',
-                   'id="winClose"', 'data-edge="e"'):
-        require(needle in index, "index.html 缺少 v240 桌面契约：%s" % needle)
+                   'id="winClose"', 'data-edge="e"', 'id="winMenuBtn"', 'class="win-dots"',
+                   'id="winSnapMenu"', 'data-snap="left"', 'data-snap="right"',
+                   'id="cmdk"', 'id="cmdkInput"', 'id="helpSheet"',
+                   'id="aboutSheet"'):
+        require(needle in index, "index.html 缺少 v244 桌面契约：%s" % needle)
     for needle in ('id="sceneView"', 'id="sceneViewImg"', 'id="sceneViewCap"',
                    "点开看全幅"):
         require(needle not in index, "index.html 仍保留全幅看图层：%s" % needle)
@@ -1697,19 +1735,165 @@ def check_v240_reader():
     require(status == 200, "style.css 返回 %s" % status)
     css = body.decode("utf-8")
     for needle in ("#winbar{", ".win-resize", ".reader-keyhint",
-                   "@media (min-width:1600px)", "@media (min-width:2200px)"):
-        require(needle in css, "style.css 缺少 v240 桌面契约：%s" % needle)
+                   "@media (min-width:1600px)", "@media (min-width:2200px)",
+                   ".cmdk-panel{", ".win-snap-menu{", ".desk-panel{", ".win-menu{", ".win-dots"):
+        require(needle in css, "style.css 缺少 v244 桌面契约：%s" % needle)
     for needle in (".scene-view{", ".reader-scene-zoom"):
         require(needle not in css, "style.css 仍保留全幅看图层：%s" % needle)
+    seal = re.search(r"\.winbar-seal\{(.*?)\}", css, re.S)
+    require(seal is not None, "style.css 缺少 .winbar-seal 规则")
+    seal_css = seal.group(1) if seal else ""
+    require("font-family:var(--serif)" in seal_css and "font-size:13px" in seal_css
+            and "font-weight:500" in seal_css and "color:#A7624C" in seal_css,
+            ".winbar-seal 未使用 v244 的宋体浅朱色样式")
 
     status, _, body = fetch("/app.js")
     require(status == 200, "app.js 返回 %s" % status)
     js = body.decode("utf-8")
-    for needle in ("exportDeskNotes", "导出札记", "initWindowChrome",
-                   "start_drag", "start_resize", "toggle_max"):
-        require(needle in js, "app.js 缺少 v240 桌面契约：%s" % needle)
+    for needle in ("exportDeskNotes", "导出札记", "initDesktopExperience",
+                   "openCmdk", "toggleCmdk", "toggleHelp", "openWinMenu",
+                   "start_drag", "start_resize", "toggle_max", "DESK_CMDS"):
+        require(needle in js, "app.js 缺少 v244 桌面契约：%s" % needle)
     for needle in ("openSceneViewer", "closeSceneViewer", "点开看全幅"):
         require(needle not in js, "app.js 仍保留全幅看图层：%s" % needle)
+
+
+def check_v246_motion():
+    """v246：五处轻动效 + v245 落印/吸墨，均带 reduced-motion 降级。"""
+    status, _, body = fetch("/")
+    require(status == 200, "/ 返回 %s" % status)
+    index = body.decode("utf-8")
+    for needle in ("style.css?v=247", "app.js?v=247", "v247"):
+        require(needle in index, "index.html 未切到 v247：%s" % needle)
+
+    status, _, body = fetch("/style.css")
+    require(status == 200, "style.css 返回 %s" % status)
+    css = body.decode("utf-8")
+    for needle in (
+        "body.booting .winbar-seal{animation:none}",
+        "animation:sealLand .45s",
+        "sealHalo .46s",
+        "@keyframes sealLand{",
+        "@keyframes sealHalo{",
+        ".reader-body.is-inking .poem-line{",
+        "@keyframes poemInk{",
+        ".reader.in .reader-scene img{",
+        "@keyframes sceneSink{",
+        ".life-list.is-life::before{",
+        "@keyframes lifeLine{",
+        ".life-item.is-life::before{",
+        "@keyframes lifeDot{",
+        ".grid.lib-mode .card.lib-card:active{",
+        ".eye-stage.is-shifting .eye-stage-char{",
+        "@keyframes eyeGlyphIn{",
+        ".eye-stage.is-shifting .eye-stage-copy{",
+        ".poem-line.is-note-inking .line-text::after{",
+        "@keyframes noteInkDot{",
+        ".poem-margin.is-note-reveal{",
+        "@keyframes notePaper{",
+        ".reader-paper.is-page-push{",
+        "@keyframes pagePush{",
+    ):
+        require(needle in css, "style.css 缺少 v246 动效契约：%s" % needle)
+    seal_reduce = re.search(
+        r"@media \(prefers-reduced-motion:reduce\)\{\s*\.winbar-seal\{animation:none!important\}\s*\}",
+        css,
+    )
+    require(seal_reduce is not None, "标题栏落印缺少 reduced-motion 降级")
+    reader_reduce = re.search(
+        r"@media \(prefers-reduced-motion:reduce\)\{\s*\.reader-body\.is-inking \.poem-line\{(.*?)\}\s*\}",
+        css,
+        re.S,
+    )
+    require(reader_reduce is not None, "诗句吸墨缺少 reduced-motion 降级")
+    require("animation:none!important" in reader_reduce.group(1)
+            and "opacity:1!important" in reader_reduce.group(1),
+            "诗句吸墨的 reduced-motion 降级不完整")
+    v246_reduce = re.search(
+        r"@media \(prefers-reduced-motion:reduce\)\{\s*\.life-list\.is-life::before,(.*?)\n\}",
+        css,
+        re.S,
+    )
+    require(v246_reduce is not None, "v246 五处动效缺少 reduced-motion 降级")
+    require(".reader-paper.is-page-push" in v246_reduce.group(1)
+            and ".grid.lib-mode .card.lib-card:hover" in v246_reduce.group(1)
+            and "transform:none!important" in v246_reduce.group(1),
+            "v246 的 reduced-motion 降级不完整")
+
+    status, _, body = fetch("/app.js")
+    require(status == 200, "app.js 返回 %s" % status)
+    js = body.decode("utf-8")
+    for needle in ("function playPoemInk", "Math.min(i * 35, cap) + wait",
+                   "playPoemInk(el.rBody, pushDir ? 60 : 0)",
+                   "function playPagePush", "playPagePush(pushDir)",
+                   "readerPushDir = dir", "openReader(p, anchorLine, pushDir, resume)",
+                   "function playLifeLine", "playLifeLine(el.aLife)",
+                   "function playEyeShift", "playEyeShift(stage)",
+                   "function inkNote", "inkNote(row, line, v)"):
+        require(needle in js, "app.js 缺少 v246 动效契约：%s" % needle)
+
+    status, _, body = fetch("/boot.js")
+    require(status == 200, "boot.js 返回 %s" % status)
+    boot = body.decode("utf-8")
+    require('classList.remove("booting")' in boot,
+            "boot.js 结束后未移除 booting，落印无法启动")
+
+
+def check_v247_resume():
+    """v247：续读记住读到第几句、滚动位置与专注，回到原句并落一枚短签。"""
+    status, _, body = fetch("/")
+    require(status == 200, "/ 返回 %s" % status)
+    index = body.decode("utf-8")
+    for needle in ("style.css?v=247", "app.js?v=247", "v247"):
+        require(needle in index, "index.html 未切到 v247：%s" % needle)
+
+    status, _, body = fetch("/style.css")
+    require(status == 200, "style.css 返回 %s" % status)
+    css = body.decode("utf-8")
+    for needle in (".yesterday .y-i{", ".resume-tag{", "@keyframes resumeTag{"):
+        require(needle in css, "style.css 缺少 v247 续读样式：%s" % needle)
+    reduce = re.search(
+        r"@media \(prefers-reduced-motion:reduce\)\{\s*\.resume-tag\{animation:none!important;opacity:\.82;transform:none\}\s*\}",
+        css,
+    )
+    require(reduce is not None, "v247 读到小签缺少 reduced-motion 降级")
+
+    status, _, body = fetch("/app.js")
+    require(status == 200, "app.js 返回 %s" % status)
+    js = body.decode("utf-8")
+    for needle in (
+        'const RESUME_KEY = "shiyu.resume."',
+        "function readResume",
+        "function saveResume",
+        "function readerLineAtCenter",
+        "function queueSaveResume",
+        "openPoem(last.id, true, line, true)",
+        "scrollReaderToLine(resumeLine, !!resume)",
+        "setFocus(!!(resumeData && resumeData.focus), true)",
+    ):
+        require(needle in js, "app.js 缺少 v247 续读契约：%s" % needle)
+
+    home_resume = re.search(
+        r"el\.empty\.hidden = true;\s*if \(el\.yesterday\) el\.yesterday\.hidden = true;\s*paintYesterday\(\);",
+        js,
+    )
+    require(home_resume is not None, "app.js 首页 loadHome 未画续读入口")
+    home_route = re.search(
+        r'history\.replaceState\(null, "", back\);\s*lastRoutedHash = null;',
+        js,
+    )
+    require(home_route is not None, "app.js 关闭阅读页回首页时未强制重路由")
+
+    app_path = os.path.join(ROOT, "app.py")
+    require(os.path.isfile(app_path), "缺少 app.py")
+    with open(app_path, encoding="utf-8") as f:
+        app_src = f.read()
+    for needle in (
+        'WEBVIEW_DIR = os.path.join(STATE_DIR, "webview")',
+        "private_mode=False",
+        "storage_path=WEBVIEW_DIR",
+    ):
+        require(needle in app_src, "app.py 缺少 v247 续读持久化配置：%s" % needle)
 
 
 def check_package():
@@ -1763,8 +1947,11 @@ CHECKS = [
     ("v233 全站朱印", check_v233_seals),
     ("v235 六景、二十诗境与地点小景", check_v235_art),
     ("v237 六十首新诗境", check_v237_art),
+    ("v242 六十首新诗境", check_v242_art),
     ("v238 主题诗选全幅", check_v238_theme),
-    ("v240 静态诗境与自绘窗栏", check_v240_reader),
+    ("v244 标题栏印章与桌面交互", check_v244_chrome),
+    ("v246 五处轻动效与诗句吸墨", check_v246_motion),
+    ("v247 续读回原处", check_v247_resume),
     ("临时字体路由已移除", check_removed_debug_route),
     ("打包产物", check_package),
 ]
@@ -1808,6 +1995,7 @@ if __name__ == "__main__":
     except Exception:
         pass
     sys.exit(main())
+
 
 
 

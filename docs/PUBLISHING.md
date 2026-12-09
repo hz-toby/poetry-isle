@@ -32,7 +32,7 @@ git status --short
 ```powershell
 git init -b main
 git add .
-git commit -m "chore: initial public snapshot (v240)"
+git commit -m "chore: initial public snapshot (v247)"
 ```
 
 ## 3. 推到 GitHub
@@ -55,13 +55,13 @@ git push -u origin main
    - `static\`
    - `使用说明.txt`
    - `LICENSE` / `NOTICE.md`
-3. 压成 `ShiYu-v240-win64.zip`，算 SHA256，写进 Release 说明。
+3. 压成 `ShiYu-v247-win64.zip`，算 SHA256，写进 Release 说明。
 4. **不要**把 `favorites.db`、`exports/`、`backups/` 或个人截图打进包。
 5. Release 说明里再写一句：诗境图为 AI 辅助生成后人工整理，不是历史图像。
 
 ## 5. 体积与 LFS
 
-当前发布副本约 94MB（Git 对象约 87MiB），直接推 GitHub 可以接受。若以后诗境图继续增长：
+当前发布副本约 103MB（Git 对象约 87MiB），直接推 GitHub 可以接受。若以后诗境图继续增长：
 
 - 超过 100MB 单文件才必须 LFS；当前没有。
 - 仓库超过 1GB 再考虑把 `static/scenes/` 拆到 Release 或 LFS。

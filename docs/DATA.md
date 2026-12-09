@@ -57,7 +57,7 @@ python build_enrich2.py
 
 ## 4. 诗境图与静态数据
 
-`static/scenes/` 已经随仓库提交，包含当前 262 张诗境、页边枝、地图墨块、纸纹等。`static/data/*.json` 是页面直接读取的整理数据，也随仓库提交。
+`static/scenes/` 已经随仓库提交，包含当前 322 张诗境、页边枝、地图墨块、纸纹等。`static/data/*.json` 是页面直接读取的整理数据，也随仓库提交。
 
 诗境图的生成源文件（`assets-src/`）约 679MB，不进仓库；如果后续补图，建议把源图放到 Release 资产或对象存储，只在仓库里保留最终 WebP。
 

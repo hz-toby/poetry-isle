@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="/fonts/author/author.css?v=1" />
 <link rel="preload" as="image" href="/paper.jpg" />
 <link rel="preload" as="image" href="/mountains2-alpha.png" />
-<link rel="stylesheet" href="/style.css?v=240" />
+<link rel="stylesheet" href="/style.css?v=247" />
 <script>if(location.search.indexOf('desktop=1')>=0){document.documentElement.dataset.desktop='1';}</script>
 </head>
 <body class="booting">
@@ -17,16 +17,30 @@
   <div class="winbar-brand">
     <span class="winbar-seal" aria-hidden="true">屿</span>
     <span class="winbar-name">诗屿</span>
+    <button class="winbar-menu-btn" id="winMenuBtn" type="button" title="诗屿菜单" aria-label="诗屿菜单" aria-haspopup="menu" aria-expanded="false"><span class="win-dots" aria-hidden="true"></span></button>
   </div>
   <div class="winbar-drag" id="winbarDrag"></div>
   <div class="winbar-controls">
     <button class="winbar-btn" id="winMin" type="button" title="最小化" aria-label="最小化">
       <span class="win-ico win-ico-min" aria-hidden="true"></span>
     </button>
-    <button class="winbar-btn" id="winMax" type="button" title="最大化" aria-label="最大化">
-      <span class="win-ico win-ico-max" aria-hidden="true"></span>
-      <span class="win-ico win-ico-restore" aria-hidden="true"></span>
-    </button>
+    <div class="winbar-snap-anchor" id="winSnapAnchor">
+      <button class="winbar-btn" id="winMax" type="button" title="最大化" aria-label="最大化" aria-haspopup="menu" aria-expanded="false">
+        <span class="win-ico win-ico-max" aria-hidden="true"></span>
+        <span class="win-ico win-ico-restore" aria-hidden="true"></span>
+      </button>
+      <div class="win-snap-menu" id="winSnapMenu" role="menu" aria-label="贴靠窗口" hidden>
+        <div class="win-snap-kicker">贴 靠</div>
+        <div class="win-snap-grid">
+          <button class="win-snap-zone" type="button" data-snap="left" title="左半屏" aria-label="贴靠左半屏">
+            <span class="snap-map snap-left" aria-hidden="true"></span><span class="snap-name">左半</span>
+          </button>
+          <button class="win-snap-zone" type="button" data-snap="right" title="右半屏" aria-label="贴靠右半屏">
+            <span class="snap-map snap-right" aria-hidden="true"></span><span class="snap-name">右半</span>
+          </button>
+        </div>
+      </div>
+    </div>
     <button class="winbar-btn winbar-close" id="winClose" type="button" title="关闭" aria-label="关闭">
       <span class="win-ico win-ico-close" aria-hidden="true"></span>
     </button>
@@ -128,7 +142,7 @@
     <span class="list-quote">一页一页，翻到灯下。</span>
     <span class="lib-sun" aria-hidden="true"></span>
     <span class="yesterday" id="yesterday" hidden></span>
-    <img class="place-head-scroll" id="placeHeadScroll" src="/scenes/place-head/saiwai.webp?v=240" alt="" width="2940" height="316" decoding="async" />
+    <img class="place-head-scroll" id="placeHeadScroll" src="/scenes/place-head/saiwai.webp?v=247" alt="" width="2940" height="316" decoding="async" />
     <figure class="lib-frontis" aria-hidden="true">
       <img id="libFrontisImg" src="/scenes/panel-shore.jpg" alt="" width="920" height="437" loading="lazy" decoding="async" />
       <div class="lib-frontis-note">
@@ -397,13 +411,89 @@
   </div>
 </div>
 
+<div class="win-menu" id="winMenu" hidden role="menu" aria-label="诗屿菜单">
+  <button type="button" data-win-menu="cmdk" role="menuitem"><span>命令面板</span><kbd>Ctrl K</kbd></button>
+  <button type="button" data-win-menu="help" role="menuitem"><span>键盘快捷键</span><kbd>?</kbd></button>
+  <div class="win-menu-sep" role="separator"></div>
+  <button type="button" data-win-menu="about" role="menuitem"><span>关于诗屿</span><em>v247</em></button>
+  <button type="button" data-win-menu="quit" role="menuitem" class="win-menu-quit"><span>退出诗屿</span><kbd>Alt F4</kbd></button>
+</div>
+
+<div class="cmdk" id="cmdk" hidden>
+  <div class="cmdk-scrim" data-cmdk-close></div>
+  <section class="cmdk-panel" role="dialog" aria-modal="true" aria-label="命令面板">
+    <div class="cmdk-head">
+      <span class="cmdk-glyph" aria-hidden="true">⌘</span>
+      <input id="cmdkInput" type="text" placeholder="去往哪一页，或搜一首诗…" aria-label="搜索命令或诗句" autocomplete="off" spellcheck="false" />
+      <kbd>Esc</kbd>
+    </div>
+    <div class="cmdk-body" id="cmdkBody"></div>
+    <div class="cmdk-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+      <span><kbd>↵</kbd> 打开</span>
+      <span class="cmdk-foot-brand">诗屿 · 一页一页</span>
+    </div>
+  </section>
+</div>
+
+<div class="desk-sheet" id="helpSheet" hidden>
+  <div class="desk-scrim" data-help-close></div>
+  <section class="desk-panel help-panel" role="dialog" aria-modal="true" aria-label="键盘快捷键">
+    <button class="desk-close" type="button" data-help-close title="关闭" aria-label="关闭">×</button>
+    <div class="desk-kicker">KEYBOARD</div>
+    <h2 class="desk-title">少动鼠标，多读一行</h2>
+    <p class="desk-lead">诗屿把常用的去处和读书动作都收在键盘上。</p>
+    <div class="help-cols">
+      <section class="help-col">
+        <h3>任何地方</h3>
+        <div class="help-row"><span>命令面板</span><span class="help-keys"><kbd>Ctrl</kbd><kbd>K</kbd></span></div>
+        <div class="help-row"><span>搜索诗 · 人 · 句</span><span class="help-keys"><kbd>/</kbd></span></div>
+        <div class="help-row"><span>这张快捷键表</span><span class="help-keys"><kbd>?</kbd></span></div>
+      </section>
+      <section class="help-col">
+        <h3>阅读页</h3>
+        <div class="help-row"><span>上一篇 / 下一篇</span><span class="help-keys"><kbd>←</kbd><kbd>→</kbd></span></div>
+        <div class="help-row"><span>进入 / 退出专注</span><span class="help-keys"><kbd>F</kbd></span></div>
+        <div class="help-row"><span>退出专注或阅读</span><span class="help-keys"><kbd>Esc</kbd></span></div>
+      </section>
+      <section class="help-col">
+        <h3>窗口</h3>
+        <div class="help-row"><span>最大化 / 还原</span><span class="help-keys"><kbd>双击标题栏</kbd></span></div>
+        <div class="help-row"><span>左半 / 右半屏</span><span class="help-keys"><kbd>拖到屏幕边</kbd></span></div>
+        <div class="help-row"><span>关闭诗屿</span><span class="help-keys"><kbd>Alt</kbd><kbd>F4</kbd></span></div>
+      </section>
+    </div>
+    <p class="desk-note">诗屿 v247 · 本地离线 · 不上传你的阅读</p>
+  </section>
+</div>
+
+<div class="desk-sheet" id="aboutSheet" hidden>
+  <div class="desk-scrim" data-about-close></div>
+  <section class="desk-panel about-panel" role="dialog" aria-modal="true" aria-label="关于诗屿">
+    <button class="desk-close" type="button" data-about-close title="关闭" aria-label="关闭">×</button>
+    <div class="about-mark" aria-hidden="true">屿</div>
+    <div class="desk-kicker">POETRY ISLE · v247</div>
+    <h2 class="desk-title">诗屿</h2>
+    <p class="about-copy">一座放在桌面的诗词小岛。<br />离线可读，按自己的步子翻页。</p>
+    <div class="about-facts">
+      <span><b>343,118</b> 首诗</span>
+      <span><b>13,894</b> 位作者</span>
+      <span><b>628</b> 首精选</span>
+    </div>
+    <p class="desk-note">纸色、诗境与札记都留在本机。</p>
+  </section>
+</div>
+
+<div class="desk-toast" id="deskToast" role="status" aria-live="polite" hidden></div>
+
 <button class="to-top" id="toTop" type="button" aria-label="回到卷首" tabindex="-1" aria-hidden="true"><span>回卷</span></button>
 
 <script src="/boot.js?v=2"></script>
 <script src="/card.js?v=4"></script>
-<script src="/app.js?v=240"></script>
+<script src="/app.js?v=247"></script>
 </body>
 </html>
+
 
 
 
