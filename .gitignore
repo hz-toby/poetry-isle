@@ -1,0 +1,65 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+
+# Web / Node
+node_modules/
+npm-debug.log*
+
+# 运行时数据与个人数据
+data/*
+!data/README.md
+!data/quote_map.json
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+favorites.db
+exports/
+window.json
+
+# 原始语料 / 第三方数据
+data-src/
+data-enrich/
+data-enrich2/
+
+# 构建产物
+build/
+dist/
+*.exe
+*.exe.bak-*
+*.msi
+*.zip
+
+# 备份、验收、素材、临时
+backups/
+验收-*/
+assets-src/
+art-src/
+试片-*/
+字体方案/
+_map_new/
+_tmp_*
+*.bak
+*.bak-*
+*.tmp
+*.log
+
+# 根目录截图（docs/screenshots 与 static 下的图片不受影响）
+/*.png
+/*.jpg
+/*.jpeg
+/*.webp
+
+# 环境与编辑器
+.env
+.env.*
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

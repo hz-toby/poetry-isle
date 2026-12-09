@@ -1,0 +1,36 @@
+name: Feature request
+description: 提一个功能或视觉改进
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 想解决什么
+      description: 先说场景，不用急着给方案。
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: 你设想的做法
+      description: 可选；如果有参考图 / 链接也放这里。
+  - type: dropdown
+    id: area
+    attributes:
+      label: 影响范围
+      options:
+        - 阅读页
+        - 诗库 / 检索
+        - 主题 / 地图 / 索引
+        - 案头 / 导出
+        - 构建 / 数据
+        - 视觉
+        - 其他
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 这不是手机端版式需求（诗屿当前按桌面端设计）
+          required: false

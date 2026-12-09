@@ -1,0 +1,34 @@
+name: Bug report
+description: 报告诗屿的显示、阅读、数据或构建问题
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: 发生了什么
+      description: 请写具体页面、诗题 / 作者、操作步骤，以及你期望看到什么。
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 版本
+      description: 例如 v239，或 commit hash。
+  - type: input
+    id: env
+    attributes:
+      label: 环境
+      description: Windows 版本、屏幕宽度 / 缩放、WebView2 版本。
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: 截图 / 报错
+      description: 可直接拖图片进来；不要上传 favorites.db 或含个人批注的截图。
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我没有上传数据库、个人收藏或私人路径
+          required: true

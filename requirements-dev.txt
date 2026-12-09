@@ -1,0 +1,4 @@
+# 开发依赖（截图巡检 / 浏览器验收）
+-r requirements.txt
+
+playwright==1.65.2

@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>诗屿 · Poetry Archive</title>
+<link rel="icon" href="/favicon.ico?v=3" />
+<link rel="stylesheet" href="/fonts/brush.css?v=2" />
+<link rel="stylesheet" href="/fonts/author/author.css?v=1" />
+<link rel="preload" as="image" href="/paper.jpg" />
+<link rel="preload" as="image" href="/mountains2-alpha.png" />
+<link rel="stylesheet" href="/style.css?v=239" />
+</head>
+<body class="booting">
+<div class="boot" id="boot" role="dialog" aria-modal="true" aria-label="诗屿开场" tabindex="-1">
+  <div class="boot-paper" aria-hidden="true"></div>
+  <div class="boot-wash" aria-hidden="true"></div>
+  <div class="boot-mtn-wrap" aria-hidden="true">
+    <img class="boot-mtn" src="/mountains2-alpha.png" alt="" width="2000" height="571" fetchpriority="high" />
+  </div>
+  <div class="boot-center">
+    <div class="boot-kicker">POETRY ARCHIVE</div>
+    <div class="boot-title" aria-label="诗屿"><span>诗</span><span>屿</span></div>
+    <div class="boot-rule" aria-hidden="true"></div>
+    <div class="boot-sub">一页诗心　一纸清欢</div>
+  </div>
+</div>
+<div class="grain"></div>
+
+<aside class="page-edge" id="pageEdge" aria-label="页边题识" data-season="winter">
+  <span class="page-edge-door" id="pageDoor" aria-hidden="true">诗屿</span>
+  <span class="page-edge-folio" id="pageFolio" aria-hidden="true">卷一</span>
+  <span class="page-edge-poem" id="pagePoem" aria-hidden="true">书卷多情似故人</span>
+  <span class="page-edge-seal" aria-hidden="true">读</span>
+  <span class="page-edge-trail" id="pageEdgeTrail" aria-label="最近读过的诗"></span>
+  <span class="page-edge-branch" aria-hidden="true"></span>
+  <span class="page-edge-term" id="pageEdgeTerm" aria-hidden="true"></span>
+</aside>
+
+<aside class="lib-rail" id="libRail" aria-label="诗库书目" hidden>
+  <span class="lib-rail-kicker" aria-hidden="true">书 目</span>
+  <nav class="lib-rail-list" id="libRailList"></nav>
+  <span class="lib-rail-seal" aria-hidden="true">屿</span>
+</aside>
+
+<header class="topbar" id="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <div class="mark">
+        <span class="mark-zi">诗</span>
+      </div>
+      <div class="brand-text">
+        <h1>诗屿</h1>
+        <span>Poetry Isle</span>
+      </div>
+    </div>
+    <span class="mast-quote" aria-hidden="true">不学诗，无以言</span>
+    <div class="search-wrap" role="search">
+      <span class="search-seal" aria-hidden="true">寻</span>
+      <input id="q" type="search" placeholder="诗 · 人 · 句" title="搜诗句、诗人，或拼音，如 jys" aria-label="搜索诗句、诗人或标题" autocomplete="off" />
+      <button id="clear" class="clear" title="清空" aria-label="清空搜索">×</button>
+      <div class="suggest" id="suggest" hidden></div>
+      <span class="search-plum" aria-hidden="true"></span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="hero">
+    <div class="hero-card">
+      <div class="hero-top">
+        <span class="kicker" id="heroKicker">每日一诗</span>
+        <div class="hero-acts">
+          <button class="ghost" id="dailyArchiveBtn">往期</button>
+          <button class="ghost" id="wanderBtn">漫游</button>
+          <button class="ghost" id="dailyBtn">换一页</button>
+        </div>
+      </div>
+      <div class="hero-tags" id="heroTags" hidden></div>
+      <div class="hero-poem" id="heroPoem">正在翻页…</div>
+      <div class="hero-meta" id="heroMeta"></div>
+      <div class="hero-art" aria-hidden="true">
+        <picture>
+          <source srcset="/scenes/home-hanjiang-key.webp" type="image/webp" />
+          <img src="/scenes/home-hanjiang-key.png" alt="" width="1732" height="1361" decoding="async" fetchpriority="high" />
+        </picture>
+      </div>
+      <div class="hero-mark" aria-hidden="true">诗</div>
+    </div>
+  </section>
+
+  <nav class="chips" id="chips"></nav>
+  <nav class="subchips" id="subchips" hidden></nav>
+
+  <section class="imagery-bar" id="imageryBar" hidden></section>
+
+  <section class="list-head">
+    <h2 id="listTitle">精选</h2>
+    <span id="count" class="count"></span>
+    <span class="list-quote">一页一页，翻到灯下。</span>
+    <span class="lib-sun" aria-hidden="true"></span>
+    <span class="yesterday" id="yesterday" hidden></span>
+    <img class="place-head-scroll" id="placeHeadScroll" src="/scenes/place-head/saiwai.webp?v=239" alt="" width="2940" height="316" decoding="async" />
+    <figure class="lib-frontis" aria-hidden="true">
+      <img id="libFrontisImg" src="/scenes/panel-shore.jpg" alt="" width="920" height="437" loading="lazy" decoding="async" />
+      <div class="lib-frontis-note">
+        <figcaption id="libFrontisCap">山色有无中</figcaption>
+        <span class="lib-frontis-seal" id="libFrontisSeal">屿</span>
+      </div>
+    </figure>
+    <figure class="quote-frontis" aria-hidden="true">
+      <img src="/scenes/panel-shore.jpg" alt="" width="458" height="242" loading="lazy" decoding="async" />
+      <div class="quote-frontis-note">
+        <figcaption>千里共婵娟</figcaption>
+        <span class="quote-frontis-seal">屿</span>
+      </div>
+    </figure>
+    <figure class="imagery-frontis" id="imageryFrontis" aria-hidden="true">
+      <img id="imageryFrontisImg" src="/scenes/panel-mountain.jpg" alt="" width="640" height="257" loading="lazy" decoding="async" />
+      <div class="imagery-frontis-note">
+        <figcaption id="imageryFrontisCap">山水有清音</figcaption>
+        <span class="imagery-frontis-seal" id="imageryFrontisSeal">屿</span>
+      </div>
+    </figure>
+    <figure class="search-frontis" aria-hidden="true">
+      <img src="/scenes/panel-shore-ink.webp" alt="" width="920" height="437" loading="lazy" decoding="async" />
+    </figure>
+    <figure class="cipai-frontis" id="cipaiFrontis" aria-hidden="true" hidden>
+      <img id="cipaiFrontisImg" alt="" width="1200" height="570" loading="lazy" decoding="async" />
+      <div class="cipai-frontis-note">
+        <figcaption id="cipaiFrontisCap">一曲新词</figcaption>
+        <span class="cipai-frontis-seal" id="cipaiFrontisSeal">词</span>
+      </div>
+    </figure>
+    <figure class="pair-frontis" id="pairFrontis" aria-hidden="true" hidden>
+      <img id="pairFrontisImg" src="/mountains2-alpha.png" alt="" width="2000" height="571" loading="lazy" decoding="async" />
+      <div class="pair-frontis-note">
+        <figcaption>双峰并峙</figcaption>
+        <span class="pair-frontis-seal">并</span>
+      </div>
+    </figure>
+    <figure class="place-frontis" id="placeFrontis" aria-hidden="true" hidden>
+      <img id="placeFrontisImg" alt="" width="1200" height="720" loading="lazy" decoding="async" />
+      <div class="place-frontis-note">
+        <figcaption id="placeFrontisCap">地景一隅</figcaption>
+        <span class="place-frontis-seal">游</span>
+      </div>
+    </figure>
+    <figure class="solar-frontis" aria-hidden="true">
+      <div class="solar-frontis-row">
+        <img src="/scenes/theme-season-spring.webp" alt="" width="480" height="360" loading="lazy" decoding="async" />
+        <img src="/scenes/theme-season-summer.webp" alt="" width="480" height="360" loading="lazy" decoding="async" />
+        <img src="/scenes/theme-season-autumn.webp" alt="" width="480" height="360" loading="lazy" decoding="async" />
+        <img src="/scenes/theme-season-winter.webp" alt="" width="480" height="360" loading="lazy" decoding="async" />
+      </div>
+      <div class="solar-frontis-note">
+        <figcaption>四时行焉</figcaption>
+        <span class="solar-frontis-seal">时</span>
+      </div>
+    </figure>
+    <figure class="frag-frontis" aria-hidden="true">
+      <span class="frag-frontis-glyph">断</span>
+      <span class="frag-frontis-note">一句未竟，半纸留白</span>
+      <span class="frag-frontis-seal">残</span>
+    </figure>
+    <figure class="eye-frontis" aria-hidden="true">
+      <span class="eye-frontis-glyph">字</span>
+      <span class="eye-frontis-note">一字为师，半句成境</span>
+      <span class="eye-frontis-seal">眼</span>
+    </figure>
+  </section>
+
+  <section id="grid" class="grid"></section>
+  <aside class="frag-edge" aria-hidden="true">
+    <img class="frag-edge-art" src="/scenes/scene-frag-bamboo-color.webp" alt="" width="600" height="600" loading="lazy" decoding="async" />
+    <div class="frag-edge-note"><span>残竹听风</span><span class="frag-edge-seal">残</span></div>
+  </aside>
+  <aside class="eye-edge" aria-hidden="true">
+    <img class="eye-edge-art" src="/scenes/scene-plum-rouge-cut.webp" alt="" width="1536" height="1536" loading="lazy" decoding="async" />
+    <div class="eye-edge-note"><span>朱萼横斜</span><span class="eye-edge-seal">眼</span></div>
+  </aside>
+  <div class="more-wrap"><button id="more" class="more">再展一页 ↓</button></div>
+  <div class="empty" id="empty" hidden>此页未寻见。换一字，或回书目间走走。</div>
+</main>
+
+<footer>
+  <span class="foot-folio">诗屿 · 一</span>
+  <span id="stats"></span>
+</footer>
+
+<div class="daily-archive" id="dailyArchive" hidden>
+  <div class="da-backdrop" data-da-close></div>
+  <section class="da-panel">
+    <button class="da-close" data-da-close title="关闭">×</button>
+    <div class="da-kicker">每日一诗 · 往期</div>
+    <div class="da-head">
+      <button class="da-nav" id="daPrev" title="上个月">←</button>
+      <h3 id="daMonth"></h3>
+      <button class="da-nav" id="daNext" title="下个月">→</button>
+    </div>
+    <div class="da-week" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+    <div class="da-grid" id="daGrid"></div>
+    <div class="da-foot">
+      <span class="da-hint">点一天，读那天的诗</span>
+      <button class="da-today" id="daToday">回到今天</button>
+    </div>
+  </section>
+</div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="诗歌预览" hidden>
+  <div class="sheet-backdrop" data-close></div>
+  <article class="sheet-panel">
+    <button class="sheet-close" data-close aria-label="关闭预览">×</button>
+    <div class="sheet-kicker" id="sheetKicker"></div>
+    <h3 class="sheet-title" id="sheetTitle"></h3>
+    <div class="sheet-author" id="sheetAuthor"></div>
+    <div class="sheet-scroll">
+      <div class="sheet-body" id="sheetBody"></div>
+      <div id="sheetBrief"></div>
+    </div>
+    <div class="sheet-actions">
+      <button class="pill" id="copyBtn">复制全文</button>
+      <button class="pill ghost-pill" id="authorBtn">诗人主页</button>
+      <button class="pill detail-pill" id="detailBtn">详细内容 →</button>
+    </div>
+  </article>
+</div>
+
+<div class="frag-sheet" id="fragSheet" role="dialog" aria-modal="true" aria-label="断简" hidden>
+  <div class="frag-sheet-backdrop" data-frag-close></div>
+  <article class="frag-sheet-panel">
+    <button class="frag-sheet-close" data-frag-close aria-label="合上断简">×</button>
+    <div class="frag-sheet-kicker">断简 · 一句</div>
+    <p class="frag-sheet-line" id="fragSheetLine"></p>
+    <div class="frag-sheet-src" id="fragSheetSrc"></div>
+    <div class="frag-sheet-foot">
+      <span>原诗已佚，库中只存这一行。</span>
+      <button class="frag-sheet-back" id="fragSheetBack">合上</button>
+    </div>
+  </article>
+</div>
+
+<div class="reader" id="reader" role="dialog" aria-modal="true" aria-label="诗歌阅读" hidden>
+  <span class="reader-branch" id="readerBranch" aria-hidden="true"></span>
+  <span class="reader-branch-term" id="readerBranchTerm" aria-hidden="true"></span>
+  <div class="reader-bar">
+    <button class="reader-back" id="readerBack">←　返回</button>
+    <div class="reader-crumb" id="readerCrumb"></div>
+    <span class="reader-keyhint" id="readerKeyHint" aria-hidden="true">← → 翻页 · F 专注 · Esc 退出</span>
+    <div class="reader-tools">
+      <button class="size-btn" id="fontMinus" title="字号小一点">A−</button>
+      <button class="size-btn" id="fontPlus" title="字号大一点">A+</button>
+      <button class="size-btn" id="fontBtn" title="换一种字体：宋 → 楷 → 仿宋">宋</button>
+      <button class="size-btn" id="routeBtn" title="看这首诗的路" hidden>路</button>
+      <button class="size-btn" id="focusBtn" title="只留这首诗（F 切换，Esc 退出）">专注</button>
+    </div>
+    <button class="reader-x" id="readerClose" title="关闭" aria-label="关闭阅读页">×</button>
+  </div>
+  <div class="reader-scroll" id="readerScroll">
+    <article class="reader-paper">
+      <div class="reader-weather" id="rWeather" hidden aria-hidden="true"></div>
+      <div class="reader-light" id="rLight" hidden aria-hidden="true"></div>
+      <span class="reader-weather-note" id="rWeatherNote" hidden aria-hidden="true"></span>
+      <div class="reader-main">
+        <div class="reader-lead">
+          <div class="lead-mark" id="rMark" aria-hidden="true"></div>
+          <div class="reader-head">
+            <div class="reader-head-copy">
+              <div class="sheet-kicker" id="rKicker"></div>
+              <h3 class="reader-title" id="rTitle"></h3>
+              <div class="sheet-author" id="rAuthor"></div>
+            </div>
+            <div class="reader-scene reader-painting" id="rScene" hidden></div>
+          </div>
+          <div class="sheet-body reader-body" id="rBody"></div>
+          <div class="reader-meta" id="rMeta"></div>
+          <div class="reader-specimen" id="rSpecimen" hidden></div>
+          <div class="reader-colophon" id="rColophon" aria-hidden="true">
+            <span class="rc-rule"></span>
+            <span class="rc-text">读至此</span>
+            <span class="rc-seal">留</span>
+          </div>
+        </div>
+        <div class="reader-side">
+          <div class="sheet-sections" id="rSections"></div>
+        </div>
+      </div>
+      <div class="read-on" id="rMore" hidden></div>
+    </article>
+  </div>
+  <aside class="reader-eye-note" id="rEyeNote" role="note" aria-live="polite" hidden></aside>
+  <div class="spine" id="spine" hidden aria-hidden="true"><i id="spineDot"></i></div>
+  <div class="focus-hint" id="focusHint">
+    <span class="fh-key">← → 翻页</span>
+    <span class="fh-sep">·</span>
+    <button type="button" class="fh-btn" id="fhMinus">A−</button>
+    <button type="button" class="fh-btn" id="fhPlus">A+</button>
+    <span class="fh-sep">·</span>
+    <button type="button" class="fh-btn" id="fhExit" title="退出专注（F 或 Esc）">退出专注</button>
+  </div>
+</div>
+
+<div class="scene-view" id="sceneView" role="dialog" aria-modal="true" aria-label="诗境全幅" hidden>
+  <button class="scene-view-close" id="sceneViewClose" type="button" aria-label="关闭全幅">×</button>
+  <figure class="scene-view-figure">
+    <img id="sceneViewImg" alt="" />
+    <figcaption id="sceneViewCap"></figcaption>
+  </figure>
+</div>
+
+<div class="author-page" id="authorPage" hidden>
+  <div class="reader-bar">
+    <button class="reader-back" id="authorBack">←　返回</button>
+    <div class="reader-crumb" id="authorCrumb"></div>
+    <button class="reader-x" id="authorClose" title="关闭" aria-label="关闭诗人页">×</button>
+  </div>
+  <div class="reader-scroll" id="authorScroll">
+    <article class="reader-paper">
+      <div class="reader-main">
+        <div class="reader-lead author-lead">
+          <div class="lead-mark" id="aMark" aria-hidden="true"></div>
+          <div class="sheet-kicker" id="aKicker">诗人</div>
+          <div class="author-sig-row">
+            <h3 class="reader-title author-sig-name" id="aName"></h3>
+            <span class="author-seal" id="aSeal" aria-hidden="true"></span>
+          </div>
+          <div class="author-sig-meta" id="aSigMeta" hidden>
+            <span id="aSigAlias"></span>
+            <span class="sig-dot" id="aSigDot" hidden>·</span>
+            <span class="author-sig-dyn" id="aSigDyn"></span>
+            <span class="sig-dot" id="aSigDot2" hidden>·</span>
+            <span class="author-sig-years" id="aSigYears"></span>
+          </div>
+          <div class="sheet-author" id="aSub"></div>
+          <figure class="author-art" id="aArt" aria-hidden="true" hidden>
+            <span class="author-art-cap">诗心</span>
+            <span class="author-art-frame">
+              <img id="aArtImg" alt="" loading="lazy" decoding="async" />
+              <span class="author-art-seal">诗</span>
+            </span>
+          </figure>
+          <div class="author-pairs" id="aPairs" hidden></div>
+      <div class="author-pairs" id="aEra" hidden></div>
+          <div class="bio">
+            <p class="bio-text" id="aBio"></p>
+          </div>
+          <div class="a-life" id="aLife" hidden></div>
+          <div class="author-famous" id="aFamous"></div>
+          <div class="author-net" id="aNet" hidden></div>
+        </div>
+        <div class="reader-side">
+          <h4 class="sec-title" id="aWorksTitle">全部作品</h4>
+          <div class="work-filter" id="aFilter" hidden></div>
+          <div class="work-list" id="aWorks"></div>
+          <div class="more-wrap"><button id="aMore" class="more">再展一页 ↓</button></div>
+        </div>
+      </div>
+    </article>
+  </div>
+</div>
+
+<div class="pair-page" id="pairPage" hidden>
+  <div class="reader-bar">
+    <button class="reader-back" id="pairBack">←　返回</button>
+    <div class="reader-crumb" id="pairCrumb"></div>
+    <button class="reader-x" id="pairClose" title="关闭" aria-label="关闭并称页">×</button>
+  </div>
+  <div class="reader-scroll" id="pairScroll">
+    <article class="reader-paper pair-paper">
+      <div class="pair-head">
+        <div class="sheet-kicker" id="pairEra">并称</div>
+        <h3 class="reader-title" id="pairName"></h3>
+        <p class="pair-note" id="pairNote"></p>
+      </div>
+      <div class="pair-cols" id="pairCols"></div>
+    </article>
+  </div>
+</div>
+
+<button class="to-top" id="toTop" type="button" aria-label="回到卷首" tabindex="-1" aria-hidden="true"><span>回卷</span></button>
+
+<script src="/boot.js?v=2"></script>
+<script src="/card.js?v=4"></script>
+<script src="/app.js?v=239"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

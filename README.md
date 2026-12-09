@@ -1,0 +1,175 @@
+# 诗屿 · Poetry Isle
+
+一座放在 Windows 桌面上的离线古诗词园子。
+
+诗屿把 343,118 首诗词、13,894 位作者、注释 / 译文 / 赏析、262 幅诗境图和一套纸本阅读界面，收进一个不联网的本地应用。双击打开，像翻开一册纸书。
+
+![诗屿首页](docs/screenshots/home.jpg)
+
+## 它是什么
+
+- **桌面优先**：Windows + WebView2，窗口本身就是一个本地诗库，不依赖浏览器书签。
+- **完全离线**：诗词、字体、诗境图、收藏都在本机；没有账号、没有云端同步、没有外部 CDN。
+- **纸本阅读**：奶油白纸、宋体正文、朱砂印、诗境画心、页边枝与四时设色，按电脑屏幕 1280–4K 调整。
+- **可以慢慢逛**：每日一诗、漫游、精选、朝代、词牌、主题、意象、断简、字谱、诗地图、诗人行迹。
+
+诗境图不是历史图像或实景照片：它们是 AI 辅助生成后经人工筛选、裁切、调色与排版；页边枝、地图墨块、纸纹也属于这类视觉素材。
+
+## 现在能做什么
+
+- **读诗**：628 首精选、343,118 首全库，唐诗 / 宋诗 / 宋词 / 元曲 / 诗经 / 楚辞 / 清词 / 汉诗。
+- **查找**：诗句、标题、诗人、拼音搜索；两字以内模糊匹配，三字以上走 SQLite FTS5。
+- **读深**：注释、译文、赏析、诗人小传、生卒年、交游、同题、地名与“接着读”。
+- **看画**：262 幅 1472×700 诗境图（AI 辅助生成后人工筛选、裁切、调色）；阅读页可点开全幅，点背景或 `Esc` 关闭。
+- **专注**：阅读页 `F` 进专注，`←` / `→` 翻上下首，`Esc` 退出；顶栏有快捷键提示。
+- **案头**：按句收藏、写批注、圈点，导出整包 JSON，或只把有批注的收藏导出成 Markdown 札记。
+- **索引**：241 句名句、111 个意象、19 处诗地图、24 节气、8 个时代、141 个词牌、662 条断简、24 个字谱。
+- **做卡片**：单句卡片、摘抄墙，Canvas 本地绘制，不联网。
+
+![阅读页](docs/screenshots/reader.jpg)
+
+![全幅诗境](docs/screenshots/scene-view.jpg)
+
+![案头与导出](docs/screenshots/mine.jpg)
+
+## 源码运行
+
+### 环境
+
+- Windows 10 / 11
+- Python 3.11
+- Node.js 18+（仅构建时的 JS 语法检查与朱印算法验收需要）
+- Microsoft Edge WebView2 Runtime（Windows 11 通常已内置）
+
+### 1. 安装依赖
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+### 2. 准备诗词数据库
+
+仓库不包含 1.7GB 的 `data/*.db`，也不包含第三方原始语料。先取 `chinese-poetry`：
+
+```powershell
+git clone https://github.com/chinese-poetry/chinese-poetry data-src
+python build_db.py
+python build_pinyin.py
+python build_imagery.py
+python build_quotes.py
+python build_char_eyes.py
+python author_years.py
+```
+
+`build_db.py` 会生成 `data/poetry.db`；其余脚本生成拼音、意象、名句、字谱与生卒年数据。注释 / 译文 / 赏析是可选的，见 [`docs/DATA.md`](docs/DATA.md)。
+
+### 3. 打开窗口
+
+```powershell
+python app.py
+```
+
+只跑 HTTP 服务、不开窗口：
+
+```powershell
+python server.py
+```
+
+默认地址 `http://127.0.0.1:8390/`；设置 `SHIYU_PORT` 可换端口。
+
+## 打包 Windows 单文件
+
+```powershell
+pwsh -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
+```
+
+只构建到 `dist\ShiYu.exe`、不替换正在用的版本：
+
+```powershell
+pwsh -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -NoRestart
+```
+
+构建前会检查字体子集、`static/app.js` 语法、朱印名单、生卒年与名句映射；任何一项不过都会在 PyInstaller 之前停下。构建后的单文件约 18.6MB，运行时仍需同目录的 `data\` 与 `static\`。
+
+`build.ps1` 会先找 `SHIYU_PYTHON`、常见的 Python 3.11 安装位置，再退回 `PATH`；Node 同理可用 `SHIYU_NODE` 指定。
+
+## 测试
+
+先让服务跑起来（`python app.py` 或 `python server.py`），再执行：
+
+```powershell
+python smoke_test.py --port 8390
+```
+
+当前版本 47 项冒烟检查。`smoke_test.py` 的“打包产物”一项要求项目根目录存在 `ShiYu.exe`；只跑源码时可以先执行一次 `build.ps1`。前端语法检查：
+
+```powershell
+node --check static\app.js
+```
+
+## 仓库边界
+
+**会提交**：`app.py`、`server.py`、构建脚本、`static/`（页面、字体、诗境图）、`static/data/*.json`、`data/quote_map.json`、审计 CSV、文档与截图。
+
+**不会提交**：
+
+- `data/*.db`（`poetry.db` 约 428MB，`enrich.db` 约 1.2GB）
+- `data-src/`、`data-enrich*/`（第三方原始语料）
+- `favorites.db`、`exports/`（个人收藏与导出）
+- `backups/`、`验收-*/`、`assets-src/`、`_tmp_*`、`build/`、`dist/`、`*.exe`
+
+完整说明见 [`docs/DATA.md`](docs/DATA.md)、[`docs/PUBLISHING.md`](docs/PUBLISHING.md) 与 [`.gitignore`](.gitignore)。
+
+## 项目结构
+
+```text
+.
+├─ app.py                 # WebView2 窗口入口
+├─ server.py              # 标准库 HTTP 服务 + SQLite 查询
+├─ static/
+│  ├─ index.html          # 单页壳
+│  ├─ app.js              # 前端路由、阅读、检索、案头
+│  ├─ style.css           # 纸本视觉
+│  ├─ data/               # 名句、主题、节气、诗境索引等
+│  ├─ fonts/              # 本地字体子集（含 OFL）
+│  └─ scenes/             # 诗境、页边枝、地图墨块
+├─ data/                  # 运行时数据库（不提交）
+├─ docs/                  # 架构、数据、路线、开发记录
+├─ build.ps1              # 审计 → PyInstaller → 验收
+├─ ShiYu.spec             # PyInstaller 配置
+└─ smoke_test.py          # 47 项冒烟检查
+```
+
+## 已知边界
+
+- **Windows 桌面优先**：当前不做手机 App，也不保证 macOS / Linux 一键运行。
+- **4K 是居中留白**：3840 宽下纸面仍按 1440 宽居中，不铺满整屏；这是为了阅读行长，后续可加一档宽纸。
+- **诗境还未补齐**：628 首精选里仍有 428 首没有专属诗境（唐 231 / 宋 197）。
+- **数据体积大**：全量数据库约 1.7GB，首次构建需要几分钟；仓库只放源码与静态资源。
+- **测试仍在补**：47 项冒烟 + Playwright 多宽度巡检，还没有完整的 CI 自动化。
+
+更细的后续计划见 [`docs/ROADMAP.md`](docs/ROADMAP.md)。
+
+## 许可与数据来源
+
+代码以 MIT 许可发布，见 [`LICENSE`](LICENSE)。
+
+诗词原文来自 [chinese-poetry](https://github.com/chinese-poetry/chinese-poetry)（MIT）；注释 / 译文 / 赏析来自古诗文网整理版与 ChinesePoetryLibrary，**不随仓库分发**；字体为 Ma Shan Zheng、Zhi Mang Xing、LXGW WenKai（SIL OFL 1.1）。第三方组件、数据来源与再分发注意事项见 [`NOTICE.md`](NOTICE.md) 和 [`docs/DATA_PROVENANCE.md`](docs/DATA_PROVENANCE.md)。
+
+`static/scenes/` 里的诗境、页边枝、地图墨块、纸纹为 AI 辅助生成后人工整理；`docs/screenshots/` 是应用界面截图。它们都不是历史图像。再分发这些图片时，请保留本说明。
+
+> 这是一个个人阅读项目。若你打算把 `enrich.db` 或第三方语料一起再分发，请先自行确认对应数据源的使用条款。
+
+## 开发记录
+
+早期到 v239 的完整迭代记录保留在 [`docs/development-log.md`](docs/development-log.md)；版本摘要见 [`CHANGELOG.md`](CHANGELOG.md)。
+
+## 致谢
+
+- [chinese-poetry](https://github.com/chinese-poetry/chinese-poetry)：诗词与作者小传
+- [yxcs/poems-db](https://github.com/yxcs/poems-db)：注释 / 译文 / 赏析整理
+- ChinesePoetryLibrary：注释补充
+- Ma Shan Zheng、Zhi Mang Xing、LXGW WenKai：本地字体
+- 以及所有把古诗留在互联网上的人
