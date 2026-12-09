@@ -103,10 +103,6 @@ const el = {
   rAuthor: document.getElementById("rAuthor"),
   rBody: document.getElementById("rBody"),
   rScene: document.getElementById("rScene"),
-  sceneView: document.getElementById("sceneView"),
-  sceneViewClose: document.getElementById("sceneViewClose"),
-  sceneViewImg: document.getElementById("sceneViewImg"),
-  sceneViewCap: document.getElementById("sceneViewCap"),
   rMeta: document.getElementById("rMeta"),
   rSpecimen: document.getElementById("rSpecimen"),
   rWeather: document.getElementById("rWeather"),
@@ -1313,7 +1309,7 @@ const GENRE_FRONTIS = {
   清词: ["/scenes/frontis/qingci.webp", "小窗清话", "清"],
   汉诗: ["/scenes/frontis/hanshi.webp", "大风起兮", "汉"],
   全库: ["/scenes/frontis/quanku.webp", "山色有无中", "屿"],
-  精选: ["/scenes/frontis/jingxuan.webp?v=239", "案头清赏", "选"],
+  精选: ["/scenes/frontis/jingxuan.webp?v=240", "案头清赏", "选"],
 };
 
 function paintGenreFrontis(genre) {
@@ -3956,7 +3952,7 @@ async function loadCipaiList() {
   if (el.listHead) el.listHead.classList.add("cipai-head");
   if (el.cipaiFrontis) {
     el.cipaiFrontis.classList.add("is-alpha");
-    el.cipaiFrontisImg.src = "/scenes/frontis/songci.webp?v=239";
+    el.cipaiFrontisImg.src = "/scenes/frontis/songci.webp?v=240";
     el.cipaiFrontisCap.textContent = "一窗风雪";
     if (el.cipaiFrontisSeal) el.cipaiFrontisSeal.textContent = "词";
     el.cipaiFrontis.hidden = false;
@@ -4955,14 +4951,14 @@ async function loadPlace(name, page, append) {
   if (!append) {
     const slug = PLACE_SLUG[name];
     if (slug && el.placeFrontis) {
-      el.placeFrontisImg.src = `/scenes/place-frontis/${slug}.webp?v=239`;
+      el.placeFrontisImg.src = `/scenes/place-frontis/${slug}.webp?v=240`;
       el.placeFrontisCap.textContent = `${name} · 地景一隅`;
       el.placeFrontis.hidden = false;
     } else if (el.placeFrontis) {
       el.placeFrontis.hidden = true;
     }
     if (slug && el.placeHeadScroll) {
-      el.placeHeadScroll.src = `/scenes/place-head/${slug}.webp?v=239`;
+      el.placeHeadScroll.src = `/scenes/place-head/${slug}.webp?v=240`;
       el.placeHeadScroll.alt = `${name} · 页首小景`;
       el.placeHeadScroll.hidden = false;
     } else if (el.placeHeadScroll) {
@@ -6477,40 +6473,6 @@ if (topbarEl) {
   syncBar();
 }
 
-let sceneViewReturn = null;
-let sceneViewTimer = 0;
-
-function openSceneViewer(scene, p) {
-  if (!el.sceneView || !scene || !scene.src) return;
-  sceneViewReturn = document.activeElement;
-  el.sceneViewImg.src = scene.src;
-  el.sceneViewImg.alt = scene.alt || `${(p && p.title) || "诗"} · 诗境`;
-  const who = [p && p.title, p && p.author].filter(Boolean).join(" · ");
-  el.sceneViewCap.textContent = who
-    ? `${who} · ${scene.borrowed ? "意象" : "诗境"}`
-    : (scene.borrowed ? "意象" : "诗境");
-  clearTimeout(sceneViewTimer);
-  el.sceneView.hidden = false;
-  requestAnimationFrame(() => {
-    el.sceneView.classList.add("in");
-    if (el.sceneViewClose) el.sceneViewClose.focus({ preventScroll: true });
-  });
-}
-
-function closeSceneViewer() {
-  if (!el.sceneView || el.sceneView.hidden) return;
-  el.sceneView.classList.remove("in");
-  clearTimeout(sceneViewTimer);
-  sceneViewTimer = setTimeout(() => {
-    el.sceneView.hidden = true;
-    el.sceneViewImg.removeAttribute("src");
-    if (sceneViewReturn && typeof sceneViewReturn.focus === "function") {
-      sceneViewReturn.focus({ preventScroll: true });
-    }
-    sceneViewReturn = null;
-  }, 180);
-}
-
 function renderReaderScene(p) {
   if (!el.rScene) return;
   const scene = readerPaintingFor(p);
@@ -6524,25 +6486,8 @@ function renderReaderScene(p) {
   el.rScene.dataset.scene = (scene && scene.word) || "";
   if (lead) lead.classList.toggle("has-scene", !!scene);
   if (!scene) {
-    el.rScene.onclick = null;
-    el.rScene.onkeydown = null;
-    el.rScene.removeAttribute("tabindex");
-    el.rScene.removeAttribute("role");
-    el.rScene.removeAttribute("aria-label");
     return;
   }
-  el.rScene.title = "点开看全幅";
-  el.rScene.tabIndex = 0;
-  el.rScene.setAttribute("role", "button");
-  el.rScene.setAttribute("aria-label", "点开看诗境全幅");
-  el.rScene.onclick = () => openSceneViewer(scene, p);
-  el.rScene.onkeydown = (e) => {
-    if (e.target !== el.rScene) return;
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      openSceneViewer(scene, p);
-    }
-  };
   const img = document.createElement("img");
   img.src = scene.src;
   img.alt = scene.alt || `${p.title || "诗"} · 诗境`;
@@ -6551,17 +6496,6 @@ function renderReaderScene(p) {
   img.loading = "eager";
   img.decoding = "async";
   el.rScene.appendChild(img);
-  const zoom = document.createElement("button");
-  zoom.type = "button";
-  zoom.className = "reader-scene-zoom";
-  zoom.textContent = "全幅";
-  zoom.title = "点开看全幅";
-  zoom.setAttribute("aria-label", "看诗境全幅");
-  zoom.addEventListener("click", (e) => {
-    e.stopPropagation();
-    openSceneViewer(scene, p);
-  });
-  el.rScene.appendChild(zoom);
 }
 
 // 诗题旁的小画：有专属诗境就用专属，没有就从题、摘句、前六句里借一枚意象。
@@ -7150,7 +7084,6 @@ function scrollReaderToLine(line) {
 
 function closeReader() {
   hideEyeNote(true);
-  closeSceneViewer();
   if (el.rLight) el.rLight.hidden = true;
   closeRouteSheet();
   setFocus(false);
@@ -7990,10 +7923,6 @@ document.addEventListener("keydown", (e) => {
     return;
   }
   if (e.key === "Escape") {
-    if (el.sceneView && !el.sceneView.hidden) {
-      closeSceneViewer();
-      return;
-    }
     if (!el.fragSheet.hidden) {
       closeFragmentSheet();
       return;
@@ -8016,7 +7945,7 @@ document.addEventListener("keydown", (e) => {
     el.q.focus();
   }
   // 详情页里 ← → 顺着读
-  if (!el.reader.hidden && el.sceneView.hidden && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) {
+  if (!el.reader.hidden && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) {
     if (e.key === "ArrowLeft") {
       e.preventDefault();
       navTo(-1);
@@ -8049,18 +7978,6 @@ el.readerClose.onclick = () => {
   closeReader();
   closeSheet();
 };
-if (el.sceneViewClose) el.sceneViewClose.onclick = closeSceneViewer;
-if (el.sceneView) {
-  el.sceneView.addEventListener("click", (e) => {
-    if (e.target === el.sceneView) closeSceneViewer();
-  });
-  el.sceneView.addEventListener("keydown", (e) => {
-    if (e.key === "Tab") {
-      e.preventDefault();
-      el.sceneViewClose.focus({ preventScroll: true });
-    }
-  });
-}
 el.fontMinus.onclick = () => bumpSize(-1);
 el.fontPlus.onclick = () => bumpSize(1);
 document.getElementById("fontBtn").onclick = cycleFont;
@@ -8593,4 +8510,47 @@ window.addEventListener("popstate", () => { routeFromHash(); setTimeout(setFolio
 
 
 
+
+
+/* v240 桌面窗口：纸色标题栏的拖动、缩放与三键 */
+(function initWindowChrome(){
+  const root = document.documentElement;
+  if (!root.dataset.desktop) return;
+  const boot = () => {
+    if (!window.pywebview || !window.pywebview.api) return;
+    const api = window.pywebview.api;
+    const bar = document.getElementById('winbar');
+    const maxBtn = document.getElementById('winMax');
+    if (!bar || !maxBtn) return;
+    const applyMax = (v) => {
+      if (typeof v === 'boolean') root.dataset.maximized = v ? '1' : '0';
+      maxBtn.title = root.dataset.maximized === '1' ? '还原' : '最大化';
+      maxBtn.setAttribute('aria-label', maxBtn.title);
+    };
+    new MutationObserver(() => applyMax()).observe(root, {attributes:true, attributeFilter:['data-maximized']});
+    applyMax();
+    if (api.is_maximized) api.is_maximized().then(applyMax).catch(() => {});
+    bar.addEventListener('mousedown', (e) => {
+      if (e.button !== 0 || e.target.closest('.winbar-controls')) return;
+      e.preventDefault();
+      api.start_drag();
+    });
+    bar.addEventListener('dblclick', (e) => {
+      if (e.target.closest('.winbar-controls')) return;
+      api.toggle_max().then(applyMax).catch(() => {});
+    });
+    document.getElementById('winMin').addEventListener('click', () => api.minimize());
+    maxBtn.addEventListener('click', () => api.toggle_max().then(applyMax).catch(() => {}));
+    document.getElementById('winClose').addEventListener('click', () => api.close());
+    document.querySelectorAll('.win-resize').forEach((el) => {
+      el.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        api.start_resize(el.dataset.edge);
+      });
+    });
+  };
+  if (window.pywebview && window.pywebview.api) boot();
+  else window.addEventListener('pywebviewready', boot, {once:true});
+})();
 

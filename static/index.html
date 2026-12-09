@@ -9,9 +9,37 @@
 <link rel="stylesheet" href="/fonts/author/author.css?v=1" />
 <link rel="preload" as="image" href="/paper.jpg" />
 <link rel="preload" as="image" href="/mountains2-alpha.png" />
-<link rel="stylesheet" href="/style.css?v=239" />
+<link rel="stylesheet" href="/style.css?v=240" />
+<script>if(location.search.indexOf('desktop=1')>=0){document.documentElement.dataset.desktop='1';}</script>
 </head>
 <body class="booting">
+<div class="winbar" id="winbar">
+  <div class="winbar-brand">
+    <span class="winbar-seal" aria-hidden="true">屿</span>
+    <span class="winbar-name">诗屿</span>
+  </div>
+  <div class="winbar-drag" id="winbarDrag"></div>
+  <div class="winbar-controls">
+    <button class="winbar-btn" id="winMin" type="button" title="最小化" aria-label="最小化">
+      <span class="win-ico win-ico-min" aria-hidden="true"></span>
+    </button>
+    <button class="winbar-btn" id="winMax" type="button" title="最大化" aria-label="最大化">
+      <span class="win-ico win-ico-max" aria-hidden="true"></span>
+      <span class="win-ico win-ico-restore" aria-hidden="true"></span>
+    </button>
+    <button class="winbar-btn winbar-close" id="winClose" type="button" title="关闭" aria-label="关闭">
+      <span class="win-ico win-ico-close" aria-hidden="true"></span>
+    </button>
+  </div>
+</div>
+<div class="win-resize win-resize-n" data-edge="n"></div>
+<div class="win-resize win-resize-s" data-edge="s"></div>
+<div class="win-resize win-resize-e" data-edge="e"></div>
+<div class="win-resize win-resize-w" data-edge="w"></div>
+<div class="win-resize win-resize-ne" data-edge="ne"></div>
+<div class="win-resize win-resize-nw" data-edge="nw"></div>
+<div class="win-resize win-resize-se" data-edge="se"></div>
+<div class="win-resize win-resize-sw" data-edge="sw"></div>
 <div class="boot" id="boot" role="dialog" aria-modal="true" aria-label="诗屿开场" tabindex="-1">
   <div class="boot-paper" aria-hidden="true"></div>
   <div class="boot-wash" aria-hidden="true"></div>
@@ -100,7 +128,7 @@
     <span class="list-quote">一页一页，翻到灯下。</span>
     <span class="lib-sun" aria-hidden="true"></span>
     <span class="yesterday" id="yesterday" hidden></span>
-    <img class="place-head-scroll" id="placeHeadScroll" src="/scenes/place-head/saiwai.webp?v=239" alt="" width="2940" height="316" decoding="async" />
+    <img class="place-head-scroll" id="placeHeadScroll" src="/scenes/place-head/saiwai.webp?v=240" alt="" width="2940" height="316" decoding="async" />
     <figure class="lib-frontis" aria-hidden="true">
       <img id="libFrontisImg" src="/scenes/panel-shore.jpg" alt="" width="920" height="437" loading="lazy" decoding="async" />
       <div class="lib-frontis-note">
@@ -300,14 +328,6 @@
   </div>
 </div>
 
-<div class="scene-view" id="sceneView" role="dialog" aria-modal="true" aria-label="诗境全幅" hidden>
-  <button class="scene-view-close" id="sceneViewClose" type="button" aria-label="关闭全幅">×</button>
-  <figure class="scene-view-figure">
-    <img id="sceneViewImg" alt="" />
-    <figcaption id="sceneViewCap"></figcaption>
-  </figure>
-</div>
-
 <div class="author-page" id="authorPage" hidden>
   <div class="reader-bar">
     <button class="reader-back" id="authorBack">←　返回</button>
@@ -381,9 +401,10 @@
 
 <script src="/boot.js?v=2"></script>
 <script src="/card.js?v=4"></script>
-<script src="/app.js?v=239"></script>
+<script src="/app.js?v=240"></script>
 </body>
 </html>
+
 
 
 

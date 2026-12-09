@@ -32,7 +32,7 @@ git status --short
 ```powershell
 git init -b main
 git add .
-git commit -m "chore: initial public snapshot (v239)"
+git commit -m "chore: initial public snapshot (v240)"
 ```
 
 ## 3. 推到 GitHub
@@ -55,7 +55,7 @@ git push -u origin main
    - `static\`
    - `使用说明.txt`
    - `LICENSE` / `NOTICE.md`
-3. 压成 `ShiYu-v239-win64.zip`，算 SHA256，写进 Release 说明。
+3. 压成 `ShiYu-v240-win64.zip`，算 SHA256，写进 Release 说明。
 4. **不要**把 `favorites.db`、`exports/`、`backups/` 或个人截图打进包。
 5. Release 说明里再写一句：诗境图为 AI 辅助生成后人工整理，不是历史图像。
 

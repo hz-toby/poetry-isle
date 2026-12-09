@@ -31,8 +31,8 @@
 1. `app.py` 读 `SHIYU_PORT`（默认 8390），检查端口是否已被占用。
 2. 未占用则在后台线程启动 `ThreadingHTTPServer`，绑定 `127.0.0.1`。
 3. 后台线程预热主题、颜色、节气、地点、词牌、交游索引。
-4. `webview.create_window` 打开 `http://127.0.0.1:<port>/`。
-5. 窗口关闭时把尺寸 / 位置写入 `%LOCALAPPDATA%\ShiYu\window.json`；重开时若屏幕变化会自动回默认位置。
+4. `webview.create_window` 打开 `http://127.0.0.1:<port>/?desktop=1&v=240`，`frameless=True`，由页面内的纸色标题栏接管窗口外观。
+5. `WindowChrome` 通过 `js_api` 提供 `start_drag` / `start_resize` / `toggle_max` / `is_maximized` / `minimize` / `close`；窗口关闭时把尺寸 / 位置写入 `%LOCALAPPDATA%\ShiYu\window.json`，重开时若屏幕变化会自动回默认位置。
 
 ## 后端
 
@@ -56,10 +56,10 @@
 
 ## 前端
 
-- `static/index.html` 是一个壳：导航、各频道容器、阅读页、案头、全幅看图层都在这里。
-- `static/app.js` 负责 hash 路由（`#library`、`#p=<id>`、`#author=`、`#theme` 等）、API 请求、渲染、键盘、Canvas 卡片。
+- `static/index.html` 是一个壳：纸色自绘标题栏、导航、各频道容器、阅读页、案头都在这里。
+- `static/app.js` 负责 hash 路由（`#library`、`#p=<id>`、`#author=`、`#theme` 等）、API 请求、渲染、键盘、Canvas 卡片，以及标题栏拖动 / 缩放 / 三键的 JS 绑定。
 - `static/style.css` 用 CSS 变量控制纸色、墨色、朱砂、字号；桌面优先，1280–4K 做断点收口。
-- 没有 React / Vue / 构建工具；改完刷新即可。版本号用 `?v=239` 这类查询串做缓存失效。
+- 没有 React / Vue / 构建工具；改完刷新即可。版本号用 `?v=240` 这类查询串做缓存失效。
 
 ## 数据层
 
