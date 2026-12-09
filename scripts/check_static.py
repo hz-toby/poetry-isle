@@ -56,6 +56,8 @@ def main():
     server = read(ROOT / "server.py")
     check('FAV_DB = os.path.join(STATE_DIR, "favorites.db")' in server,
           "server.py 收藏库没有放到用户目录")
+    check("os.makedirs(STATE_DIR, exist_ok=True)" in server,
+          "server.py 没有在启动时创建用户状态目录")
 
     try:
         scenes = json.loads(read(scenes_file))
