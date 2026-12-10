@@ -24,7 +24,7 @@ jobs:
           node-version: "20"
 
       - name: Python 语法
-        run: python -m compileall -q app.py server.py smoke_test.py author_years.py build_db.py
+        run: python -m compileall -q app.py server.py server_favorites.py smoke_test.py author_years.py build_db.py
 
       - name: JavaScript 语法
         run: node --check static/app.js

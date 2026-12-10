@@ -30,7 +30,8 @@ def main():
     style_css = STATIC / "style.css"
     scenes_file = STATIC / "data" / "scenes.json"
 
-    for path in (index, app_js, style_css, scenes_file, ROOT / "app.py", ROOT / "server.py"):
+    for path in (index, app_js, style_css, scenes_file, ROOT / "app.py", ROOT / "server.py",
+                 ROOT / "server_favorites.py"):
         check(path.is_file(), "缺少文件：%s" % path.relative_to(ROOT))
 
     if ERRORS:
@@ -51,9 +52,12 @@ def main():
     app = read(ROOT / "app.py")
     check("private_mode=False" in app, "app.py 没有关闭 WebView2 隐私模式")
     check("storage_path=WEBVIEW_DIR" in app, "app.py 没有固定 WebView2 存储目录")
+    check("STATE_DIR = server.STATE_DIR" in app, "app.py 没有复用 server 的用户状态目录")
     check("?desktop=1&v=247" in app, "app.py 启动 URL 不是 v247")
 
     server = read(ROOT / "server.py")
+    check("from server_favorites import FavoritesStore" in server,
+          "server.py 没有从独立模块导入收藏存储")
     check('FAV_DB = os.path.join(STATE_DIR, "favorites.db")' in server,
           "server.py 收藏库没有放到用户目录")
     check("os.makedirs(STATE_DIR, exist_ok=True)" in server,

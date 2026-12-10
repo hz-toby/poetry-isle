@@ -108,7 +108,7 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -NoRestart
 
 安装到 `%LOCALAPPDATA%\Programs\ShiYu`，按用户安装，不弹 UAC；收藏、批注、窗口位置和续读记录在 `%LOCALAPPDATA%\ShiYu`，覆盖安装不会丢。当前安装包还没有代码签名证书，Windows 首次运行会提示“未知发布者”。
 
-本次 v247 安装包 633,796,901 字节，SHA256 `D1BD9DB2C4276A389D3932BD5525928B1342A07CBA95D00960604B879358DEA3`；静默安装、卸载与安装后 50 项冒烟均通过。
+本次 v247 安装包 633,789,861 字节，SHA256 `42EF0C164A36EB6098D92950F12AE7406F7AC6A1D7994914226E825A3C9693B9`；打包后的 exe 已跑 50 项冒烟，安装包构建通过。
 
 只改了静态资源、想快速重打安装包：
 
@@ -140,7 +140,7 @@ CI 在 [`.github/workflows/ci.yml`](.github/workflows/ci.yml)，跑 Python 语�
 
 ## 仓库边界
 
-**会提交**：`app.py`、`server.py`、构建脚本、`static/`（页面、字体、诗境图）、`static/data/*.json`、`data/quote_map.json`、审计 CSV、文档与截图。
+**会提交**：`app.py`、`server.py`、`server_favorites.py`、构建脚本、`static/`（页面、字体、诗境图）、`static/data/*.json`、`data/quote_map.json`、审计 CSV、文档与截图。
 
 **不会提交**：
 
@@ -157,6 +157,7 @@ CI 在 [`.github/workflows/ci.yml`](.github/workflows/ci.yml)，跑 Python 语�
 .
 ├─ app.py                 # WebView2 窗口入口
 ├─ server.py              # 标准库 HTTP 服务 + SQLite 查询
+├─ server_favorites.py    # 收藏、批注、圈点与案头备份
 ├─ static/
 │  ├─ index.html          # 单页壳
 │  ├─ app.js              # 前端路由、阅读、检索、案头
@@ -184,7 +185,7 @@ CI 在 [`.github/workflows/ci.yml`](.github/workflows/ci.yml)，跑 Python 语�
 - **数据体积大**：全量数据库约 1.7GB，首次构建需要几分钟；仓库只放源码与静态资源。
 - **安装包未签名**：还没有代码签名证书，Windows 首次运行会提示“未知发布者”；校验值随包提供。
 - **自动更新未接**：等公开仓库地址与签名证书确定后，再接 GitHub Releases 的版本检查与增量下载。
-- **结构仍是单体**：`server.py` 约 18 万字节、`app.js` 九千多行；模块拆分排在后续，不在这一版动。
+- **结构仍在拆分**：这一版先把收藏、批注、圈点与案头备份拆到 `server_favorites.py`，`server.py` 仍约 17 万字节、`app.js` 九千多行；其余路由与前端模块后续再拆。
 - **CI 只跑静态检查**：完整 50 项冒烟需要 1.7GB 诗词库，仍在本机跑。
 
 更细的后续计划见 [`docs/ROADMAP.md`](docs/ROADMAP.md)。

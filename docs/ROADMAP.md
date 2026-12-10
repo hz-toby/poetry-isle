@@ -16,7 +16,7 @@
 
 ## 工程
 
-- 把 `server.py` / `app.js` 按领域拆模块，先补路由级测试，再动结构；这一版只把用户数据路径和打包链分开，没动大结构。
+- 把 `server.py` / `app.js` 按领域拆模块，先补路由级测试，再动结构；这一版已把收藏、批注、圈点与案头备份拆到 `server_favorites.py`，`app.py` 复用 `server.STATE_DIR`，其余路由与 `app.js` 仍待拆。
 - ~~给 `smoke_test.py` 加源码模式~~：已完成，`--source` 跳过“打包产物”，源码模式 49 项。
 - ~~加 GitHub Actions~~：已完成，跑 `node --check`、`python -m compileall`、322 幅诗境 / 92 个字体 / 本机路径静态检查；数据库相关测试仍本地跑。
 - ~~多宽度截图回归~~：已完成基础版 `tests/ui_regression.py`，覆盖 DPR 1 / 1.5 / 2 与 1280 / 1920 / 2560，另测 Ctrl+K、`?`、`/`、`F`、`←/→`、`Esc`。后续再补主题、案头、3840。

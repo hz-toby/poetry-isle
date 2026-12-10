@@ -44,6 +44,7 @@ Step "0/5 检查构建前提"
 & $Python -c "import sys, PyInstaller; print('Python', sys.version.split()[0], '/ PyInstaller', PyInstaller.__version__)"
 if ($LASTEXITCODE -ne 0) { Fail "Python 或 PyInstaller 不可用。" }
 if (-not (Test-Path -LiteralPath "ShiYu.spec")) { Fail "缺少 ShiYu.spec。" }
+if (-not (Test-Path -LiteralPath "server_favorites.py")) { Fail "缺少 server_favorites.py。" }
 if (-not (Test-Path -LiteralPath "smoke_test.py")) { Fail "缺少 smoke_test.py。" }
 if (-not (Test-Path -LiteralPath "seal_audit.py")) { Fail "缺少 seal_audit.py。" }
 if (-not (Test-Path -LiteralPath "author_years.py")) { Fail "缺少 author_years.py。" }

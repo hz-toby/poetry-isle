@@ -55,7 +55,7 @@ git push -u origin main
    - `dist\installer\SHA256.txt`
    - 可选：`dist\ShiYu.exe`（给只想替换 exe 的老用户）
 3. 有代码签名证书时，先 `signtool sign /fd SHA256 /tr <时间戳> /td SHA256 <安装包>`，再算 SHA256；没有证书就在 Release 说明里明确写“未签名，Windows 会提示未知发布者”，不要冒充已签名。
-4. 本次构建：`ShiYu-v247-win64-setup.exe` 633,796,901 字节，SHA256 `D1BD9DB2C4276A389D3932BD5525928B1342A07CBA95D00960604B879358DEA3`。
+4. 本次构建：`ShiYu-v247-win64-setup.exe` 633,789,861 字节，SHA256 `42EF0C164A36EB6098D92950F12AE7406F7AC6A1D7994914226E825A3C9693B9`。
 5. 安装包已经包含 `data\*.db`、`static\`、`使用说明.txt`、`LICENSE`、`NOTICE.md`；不要再额外压一个重复的 zip。
 6. **不要**把 `favorites.db`、`exports/`、`backups/` 或个人截图打进包。
 7. Release 说明里再写一句：诗境图为 AI 辅助生成后人工整理，不是历史图像。

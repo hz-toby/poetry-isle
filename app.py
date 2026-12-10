@@ -30,8 +30,8 @@ import server  # noqa: E402  (需要先设好 ROOT)
 
 PORT = server.PORT
 
-# 窗口几何存这里：和 exe 分开放，重装 exe 也不会丢
-STATE_DIR = os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "ShiYu")
+# 窗口几何与 WebView2 存储跟 server 共用同一个用户状态目录
+STATE_DIR = server.STATE_DIR
 GEO_FILE = os.path.join(STATE_DIR, "window.json")
 WEBVIEW_DIR = os.path.join(STATE_DIR, "webview")
 _geo_dirty = False

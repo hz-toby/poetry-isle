@@ -17,6 +17,8 @@ from functools import lru_cache
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
+from server_favorites import FavoritesStore
+
 def _app_root():
     """打包成 exe 后，资源（data / static）在 exe 旁边，而不是临时解压目录。"""
     if getattr(sys, "frozen", False):
@@ -1488,330 +1490,44 @@ def wander():
     return out
 
 
-# ── 我的喜欢：收藏某一句话 ─────────────────────────────
+# ── 我的喜欢：收藏、批注、圈点交给独立模块 ─────────────
+_FAVORITES = FavoritesStore(FAV_DB, get_poem, clean_title, sc)
+
+
 def fav_conn():
-    conn = sqlite3.connect(FAV_DB, timeout=5)
-    conn.row_factory = sqlite3.Row
-    conn.execute(
-        """
-        CREATE TABLE IF NOT EXISTS favorites (
-          id INTEGER PRIMARY KEY AUTOINCREMENT,
-          poem_id INTEGER NOT NULL,
-          line TEXT NOT NULL,
-          title TEXT, author TEXT, dynasty TEXT, genre TEXT,
-          note TEXT,
-          created_at TEXT NOT NULL,
-          UNIQUE(poem_id, line)
-        )
-        """
-    )
-    try:
-        conn.execute("ALTER TABLE favorites ADD COLUMN note TEXT")
-    except sqlite3.OperationalError:
-        pass
-    conn.execute(
-        """
-        CREATE TABLE IF NOT EXISTS dots (
-          id INTEGER PRIMARY KEY AUTOINCREMENT,
-          poem_id INTEGER NOT NULL,
-          line TEXT NOT NULL,
-          title TEXT, author TEXT, dynasty TEXT,
-          created_at TEXT NOT NULL,
-          UNIQUE(poem_id, line)
-        )
-        """
-    )
-    conn.commit()
-    return conn
+    return _FAVORITES.conn()
 
 
 def fav_set_note(poem_id, line, note):
-    line = (line or "").strip()
-    if not poem_id or not line:
-        return {"error": "bad request"}
-    note = (note or "").strip()[:400]
-    conn = fav_conn()
-    try:
-        cur = conn.execute(
-            "UPDATE favorites SET note = ? WHERE poem_id = ? AND line = ?",
-            (note or None, poem_id, line),
-        )
-        conn.commit()
-        if cur.rowcount == 0:
-            return {"error": "not found"}
-        return {"ok": True, "poem_id": poem_id, "line": line, "note": note}
-    finally:
-        conn.close()
+    return _FAVORITES.set_note(poem_id, line, note)
 
 
 def fav_add(poem_id, line):
-    line = (line or "").strip()
-    if not poem_id or not line:
-        return None
-    poem = get_poem(poem_id)
-    if not poem:
-        return None
-    conn = fav_conn()
-    try:
-        conn.execute(
-            "INSERT OR IGNORE INTO favorites (poem_id, line, title, author, dynasty, genre, created_at) "
-            "VALUES (?,?,?,?,?,?,?)",
-            (
-                poem_id, line, poem.get("title", ""), poem.get("author", ""),
-                poem.get("dynasty", ""), poem.get("genre", ""),
-                datetime.now().isoformat(timespec="seconds"),
-            ),
-        )
-        conn.commit()
-        row = conn.execute(
-            "SELECT id FROM favorites WHERE poem_id = ? AND line = ?", (poem_id, line)
-        ).fetchone()
-        return {"id": row["id"], "poem_id": poem_id, "line": line}
-    finally:
-        conn.close()
+    return _FAVORITES.add(poem_id, line)
 
 
 def fav_remove(poem_id, line):
-    conn = fav_conn()
-    try:
-        conn.execute("DELETE FROM favorites WHERE poem_id = ? AND line = ?", (poem_id, line.strip()))
-        conn.commit()
-        return {"ok": True}
-    finally:
-        conn.close()
+    return _FAVORITES.remove(poem_id, line)
 
 
 def fav_list(poem_id=None):
-    conn = fav_conn()
-    try:
-        if poem_id:
-            rows = conn.execute(
-                "SELECT line, note FROM favorites WHERE poem_id = ? ORDER BY id", (poem_id,)
-            ).fetchall()
-            notes = {}
-            for r in rows:
-                n = (r["note"] or "").strip()
-                if n:
-                    notes[r["line"]] = n
-            dots = [
-                r["line"]
-                for r in conn.execute(
-                    "SELECT line FROM dots WHERE poem_id = ? ORDER BY id", (poem_id,)
-                ).fetchall()
-            ]
-            return {"lines": [r["line"] for r in rows], "notes": notes, "dots": dots}
-        rows = conn.execute(
-            "SELECT id, poem_id, line, title, author, dynasty, genre, note, created_at "
-            "FROM favorites ORDER BY id DESC"
-        ).fetchall()
-        items = []
-        for r in rows:
-            it = dict(r)
-            it["title"] = clean_title(sc(r["title"])) if r["title"] else r["title"]
-            it["author"] = sc(r["author"])
-            items.append(it)
-        return {
-            "items": items,
-            "total": len(rows),
-        }
-    finally:
-        conn.close()
+    return _FAVORITES.list(poem_id)
 
 
 def dot_set(poem_id, line, on):
-    """圈点：只留一个朱点，不占用喜欢，也不要求先写批注。"""
-    line = (line or "").strip()
-    if not poem_id or not line:
-        return {"error": "bad request"}
-    conn = fav_conn()
-    try:
-        if on:
-            poem = get_poem(poem_id)
-            if not poem:
-                return {"error": "not found"}
-            conn.execute(
-                "INSERT OR IGNORE INTO dots (poem_id, line, title, author, dynasty, created_at) "
-                "VALUES (?,?,?,?,?,?)",
-                (
-                    poem_id, line, poem.get("title", ""), poem.get("author", ""),
-                    poem.get("dynasty", ""), datetime.now().isoformat(timespec="seconds"),
-                ),
-            )
-        else:
-            conn.execute("DELETE FROM dots WHERE poem_id = ? AND line = ?", (poem_id, line))
-        conn.commit()
-        return {"ok": True, "on": bool(on), "poem_id": poem_id, "line": line}
-    finally:
-        conn.close()
+    return _FAVORITES.set_dot(poem_id, line, on)
 
 
 def dot_list(poem_id=None):
-    conn = fav_conn()
-    try:
-        if poem_id:
-            rows = conn.execute(
-                "SELECT line FROM dots WHERE poem_id = ? ORDER BY id", (poem_id,)
-            ).fetchall()
-            return {"lines": [r["line"] for r in rows]}
-        rows = conn.execute(
-            "SELECT id, poem_id, line, title, author, dynasty, created_at "
-            "FROM dots ORDER BY id DESC"
-        ).fetchall()
-        items = []
-        for r in rows:
-            it = dict(r)
-            it["title"] = clean_title(sc(r["title"])) if r["title"] else r["title"]
-            it["author"] = sc(r["author"])
-            items.append(it)
-        return {"items": items, "total": len(rows)}
-    finally:
-        conn.close()
+    return _FAVORITES.dots(poem_id)
 
 
-# ── 案头备份：把喜欢、批注、圈点收进一个文件 ─────────────
 def desk_export():
-    conn = fav_conn()
-    try:
-        favs = [
-            {
-                "poem_id": r["poem_id"],
-                "line": r["line"],
-                "title": r["title"],
-                "author": r["author"],
-                "dynasty": r["dynasty"],
-                "genre": r["genre"],
-                "note": r["note"],
-                "created_at": r["created_at"],
-            }
-            for r in conn.execute(
-                "SELECT poem_id, line, title, author, dynasty, genre, note, created_at "
-                "FROM favorites ORDER BY id"
-            ).fetchall()
-        ]
-        dots = [
-            {
-                "poem_id": r["poem_id"],
-                "line": r["line"],
-                "title": r["title"],
-                "author": r["author"],
-                "dynasty": r["dynasty"],
-                "created_at": r["created_at"],
-            }
-            for r in conn.execute(
-                "SELECT poem_id, line, title, author, dynasty, created_at "
-                "FROM dots ORDER BY id"
-            ).fetchall()
-        ]
-        return {
-            "app": "诗屿",
-            "kind": "desk-backup",
-            "version": 1,
-            "exported_at": datetime.now().isoformat(timespec="seconds"),
-            "favorites": favs,
-            "dots": dots,
-        }
-    finally:
-        conn.close()
+    return _FAVORITES.export_desk()
 
 
 def desk_import(payload):
-    """合并式导入：同一句只留一份，批注以导入文件里的非空内容为准。"""
-    if not isinstance(payload, dict):
-        return {"error": "bad backup"}
-    favs = payload.get("favorites")
-    dots = payload.get("dots")
-    favs = favs if isinstance(favs, list) else []
-    dots = dots if isinstance(dots, list) else []
-    if not favs and not dots:
-        return {"error": "empty backup"}
-    if len(favs) > 5000 or len(dots) > 5000:
-        return {"error": "backup too large"}
-
-    now = datetime.now().isoformat(timespec="seconds")
-    added = updated = dotted = skipped = 0
-    conn = fav_conn()
-    try:
-        for raw in favs:
-            if not isinstance(raw, dict):
-                skipped += 1
-                continue
-            try:
-                poem_id = int(raw.get("poem_id") or 0)
-            except (TypeError, ValueError):
-                skipped += 1
-                continue
-            line = str(raw.get("line") or "").strip()[:300]
-            note = str(raw.get("note") or "").strip()[:400]
-            poem = get_poem(poem_id) if poem_id and line else None
-            if not poem:
-                skipped += 1
-                continue
-            created = str(raw.get("created_at") or "").strip()[:40] or now
-            old = conn.execute(
-                "SELECT note FROM favorites WHERE poem_id = ? AND line = ?", (poem_id, line)
-            ).fetchone()
-            if old:
-                old_note = (old["note"] or "").strip()
-                if note and note != old_note:
-                    conn.execute(
-                        "UPDATE favorites SET note = ?, title = ?, author = ?, dynasty = ?, genre = ? "
-                        "WHERE poem_id = ? AND line = ?",
-                        (
-                            note, poem.get("title", ""), poem.get("author", ""),
-                            poem.get("dynasty", ""), poem.get("genre", ""), poem_id, line,
-                        ),
-                    )
-                    updated += 1
-                else:
-                    skipped += 1
-                continue
-            conn.execute(
-                "INSERT INTO favorites (poem_id, line, title, author, dynasty, genre, note, created_at) "
-                "VALUES (?,?,?,?,?,?,?,?)",
-                (
-                    poem_id, line, poem.get("title", ""), poem.get("author", ""),
-                    poem.get("dynasty", ""), poem.get("genre", ""), note or None, created,
-                ),
-            )
-            added += 1
-
-        for raw in dots:
-            if not isinstance(raw, dict):
-                skipped += 1
-                continue
-            try:
-                poem_id = int(raw.get("poem_id") or 0)
-            except (TypeError, ValueError):
-                skipped += 1
-                continue
-            line = str(raw.get("line") or "").strip()[:300]
-            poem = get_poem(poem_id) if poem_id and line else None
-            if not poem:
-                skipped += 1
-                continue
-            created = str(raw.get("created_at") or "").strip()[:40] or now
-            cur = conn.execute(
-                "INSERT OR IGNORE INTO dots (poem_id, line, title, author, dynasty, created_at) "
-                "VALUES (?,?,?,?,?,?)",
-                (
-                    poem_id, line, poem.get("title", ""), poem.get("author", ""),
-                    poem.get("dynasty", ""), created,
-                ),
-            )
-            if cur.rowcount:
-                dotted += 1
-            else:
-                skipped += 1
-        conn.commit()
-        return {
-            "ok": True,
-            "favorites_added": added,
-            "favorites_updated": updated,
-            "dots_added": dotted,
-            "skipped": skipped,
-        }
-    finally:
-        conn.close()
+    return _FAVORITES.import_desk(payload)
 
 
 # ── 诗人主页 ─────────────────────────────────────────
