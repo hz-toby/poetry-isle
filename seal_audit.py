@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """全量核对诗人朱印名单。
 
-从 data/poetry.db 取全部作者名，用 static/app.js 里的 poetSealText 实际跑一遍，
+从 data/poetry.db 取全部作者名，用 static/js/ 里的 poetSealText 实际跑一遍，
 把「不盖印」「待人工看」「正常」分成三档，输出 seal_audit.csv。
 
 用法：
@@ -22,7 +22,11 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DB = os.path.join(ROOT, "data", "poetry.db")
-APP_JS = os.path.join(ROOT, "static", "app.js")
+APP_MODULES = (
+    "app-core.js", "app-library.js", "app-home.js", "app-almanac.js",
+    "app-atlas.js", "app-reader.js", "app-search.js", "app-route.js",
+    "app-desk.js", "app-boot.js",
+)
 OUT = os.path.join(ROOT, "seal_audit.csv")
 REVIEW_OUT = os.path.join(ROOT, "seal_review.csv")
 
@@ -57,9 +61,16 @@ def node_path():
     return node
 
 
+def read_app_source():
+    parts = []
+    for name in APP_MODULES:
+        with open(os.path.join(ROOT, "static", "js", name), encoding="utf-8") as f:
+            parts.append(f.read())
+    return "\n".join(parts)
+
+
 def seal_values(names):
-    with open(APP_JS, encoding="utf-8") as f:
-        source = f.read()
+    source = read_app_source()
     fn = extract_js_function(source, "poetSealText")
     script = fn + """
 const fs = require('fs');

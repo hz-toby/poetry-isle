@@ -44,18 +44,27 @@ Step "0/5 检查构建前提"
 & $Python -c "import sys, PyInstaller; print('Python', sys.version.split()[0], '/ PyInstaller', PyInstaller.__version__)"
 if ($LASTEXITCODE -ne 0) { Fail "Python 或 PyInstaller 不可用。" }
 if (-not (Test-Path -LiteralPath "ShiYu.spec")) { Fail "缺少 ShiYu.spec。" }
-if (-not (Test-Path -LiteralPath "server_favorites.py")) { Fail "缺少 server_favorites.py。" }
-if (-not (Test-Path -LiteralPath "smoke_test.py")) { Fail "缺少 smoke_test.py。" }
-if (-not (Test-Path -LiteralPath "seal_audit.py")) { Fail "缺少 seal_audit.py。" }
-if (-not (Test-Path -LiteralPath "author_years.py")) { Fail "缺少 author_years.py。" }
-if (-not (Test-Path -LiteralPath "quote_check.py")) { Fail "缺少 quote_check.py。" }
+foreach ($required in @("server_favorites.py", "version.py", "smoke_test.py", "seal_audit.py", "author_years.py", "quote_check.py")) {
+    if (-not (Test-Path -LiteralPath $required)) { Fail "缺少 $required。" }
+}
+$appModules = @(
+    "static\js\app-core.js", "static\js\app-library.js", "static\js\app-home.js",
+    "static\js\app-almanac.js", "static\js\app-atlas.js", "static\js\app-reader.js",
+    "static\js\app-search.js", "static\js\app-route.js", "static\js\app-desk.js",
+    "static\js\app-boot.js"
+)
+foreach ($module in $appModules) {
+    if (-not (Test-Path -LiteralPath $module)) { Fail "缺少 $module。" }
+}
 $woff2 = @(Get-ChildItem -LiteralPath "static\fonts\mashanzheng" -Filter "*.woff2" -File -ErrorAction SilentlyContinue)
 if ($woff2.Count -ne 92) { Fail "static\fonts\mashanzheng 下有 $($woff2.Count) 个 woff2，期望 92 个。" }
 if (-not (Test-Path -LiteralPath "static\fonts\MaShanZheng-OFL.txt")) { Fail "缺少字体 OFL 许可文件。" }
 if (-not (Test-Path -LiteralPath $Node)) { Fail "找不到 Node，诗人印算法验收需要 Node。" }
-& $Node --check "static\app.js"
-if ($LASTEXITCODE -ne 0) { Fail "static\app.js 语法检查未通过。" }
-Write-Host "Node 语法检查通过：static\app.js"
+foreach ($module in $appModules) {
+    & $Node --check $module
+    if ($LASTEXITCODE -ne 0) { Fail "$module 语法检查未通过。" }
+}
+Write-Host "Node 语法检查通过：10 个前端模块"
 
 Step "1/5 数据审计"
 & $Python "seal_audit.py" --check --quiet

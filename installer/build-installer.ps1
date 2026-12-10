@@ -13,7 +13,7 @@ $Root = Split-Path -Parent $PSScriptRoot
 $Iss = Join-Path $Root "installer\ShiYu.iss"
 $Exe = Join-Path $Root "dist\ShiYu.exe"
 $OutDir = Join-Path $Root "dist\installer"
-$OutExe = Join-Path $OutDir "ShiYu-v247-win64-setup.exe"
+$OutExe = Join-Path $OutDir "ShiYu-v248-win64-setup.exe"
 
 function Step($text) { Write-Host ""; Write-Host "== $text ==" -ForegroundColor Cyan }
 
@@ -44,8 +44,8 @@ if (-not (Test-Path -LiteralPath $Exe)) { throw "缺少 dist\ShiYu.exe。" }
 $item = Get-Item -LiteralPath $Exe
 $fileVersion = $item.VersionInfo.FileVersion
 Write-Host ("ShiYu.exe：{0:N0} 字节，文件版本 {1}" -f $item.Length, $fileVersion)
-if ($fileVersion -ne "2.47.0.0") {
-    throw "dist\ShiYu.exe 文件版本是 $fileVersion，期望 2.47.0.0；先重新构建。"
+if ($fileVersion -ne "2.48.0.0") {
+    throw "dist\ShiYu.exe 文件版本是 $fileVersion，期望 2.48.0.0；先重新构建。"
 }
 
 Step "2/3 Inno Setup 编译"

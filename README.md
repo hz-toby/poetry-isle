@@ -13,7 +13,7 @@
 
 Windows 10 / 11，64 位。安装包约 605MB，已带全量诗词库、注释与 322 幅诗境图：
 
-**[下载诗屿 v247 安装包](https://github.com/hz-toby/poetry-isle/releases/latest)**
+**[下载诗屿 v248 安装包](https://github.com/hz-toby/poetry-isle/releases/latest)**
 
 按用户安装到 `%LOCALAPPDATA%\Programs\ShiYu`，不需要管理员权限；收藏、批注、窗口位置和续读记录在 `%LOCALAPPDATA%\ShiYu`，覆盖安装不会丢。
 
@@ -105,7 +105,7 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 pwsh -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -NoRestart
 ```
 
-构建前会检查字体子集、`static/app.js` 语法、朱印名单、生卒年与名句映射；任何一项不过都会在 PyInstaller 之前停下。构建后的单文件约 18.6MB，运行时仍需同目录的 `data\` 与 `static\`。
+构建前会检查字体子集、`static/js/` 下 10 个前端模块的语法、朱印名单、生卒年与名句映射；任何一项不过都会在 PyInstaller 之前停下。构建后的单文件约 18.6MB，运行时仍需同目录的 `data\` 与 `static\`。
 
 `build.ps1` 会先找 `SHIYU_PYTHON`、常见的 Python 3.11 安装位置，再退回 `PATH`；Node 同理可用 `SHIYU_NODE` 指定。
 
@@ -117,11 +117,11 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -NoRestart
 .\installer\build-installer.ps1
 ```
 
-需要 Inno Setup 7，`ISCC.exe` 在 `PATH` 或 `INNO_SETUP_HOME` 里。脚本会先跑 `build.ps1 -NoRestart`，再编译安装包，产物在 `dist\installer\ShiYu-v247-win64-setup.exe`，同时写 `SHA256.txt`。
+需要 Inno Setup 7，`ISCC.exe` 在 `PATH` 或 `INNO_SETUP_HOME` 里。脚本会先跑 `build.ps1 -NoRestart`，再编译安装包，产物在 `dist\installer\ShiYu-v248-win64-setup.exe`，同时写 `SHA256.txt`。
 
 安装到 `%LOCALAPPDATA%\Programs\ShiYu`，按用户安装，不弹 UAC；收藏、批注、窗口位置和续读记录在 `%LOCALAPPDATA%\ShiYu`，覆盖安装不会丢。当前安装包还没有代码签名证书，Windows 首次运行会提示“未知发布者”。
 
-本次 v247 安装包 633,797,609 字节，SHA256 `699900ACBBC386FFDD35ECF17AEB72D7C1FA11DCB241E572DC5429506D82372F`；覆盖安装到标准目录后 50 项冒烟全过，UI 回归覆盖 4 组高 DPI、键盘链路与深链翻页。
+本次 v248 安装包 633,802,540 字节，SHA256 `AF9B1A7AEED0A5AD56D4FA0A641B3E25859BBFAC727FC4349BA24A9B99CD60C2`；覆盖安装到标准目录后 50 项冒烟全过，UI 回归覆盖 4 组高 DPI、键盘链路、深链翻页与检查更新。
 
 只改了静态资源、想快速重打安装包：
 
@@ -137,7 +137,7 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -NoRestart
 python smoke_test.py --port 8390
 ```
 
-当前版本 50 项冒烟检查。源码模式没有 `ShiYu.exe` 时加 `--source`，会跳过“打包产物”一项：
+当前版本 50 项冒烟检查。`tests/ui_regression.py` 另外覆盖 4 组高 DPI、键盘链路、深链翻页与检查更新。源码模式没有 `ShiYu.exe` 时加 `--source`，会跳过“打包产物”一项：
 
 ```powershell
 python smoke_test.py --port 8390 --source
@@ -149,7 +149,7 @@ python smoke_test.py --port 8390 --source
 python tests\ui_regression.py
 ```
 
-CI 在 [`.github/workflows/ci.yml`](.github/workflows/ci.yml)，跑 Python 语法、`node --check` 和 [`scripts/check_static.py`](scripts/check_static.py) 的版本 / 322 幅诗境 / 92 个字体 / 本机路径检查。完整 50 项冒烟需要本地 1.7GB 诗词库，仍放在本机跑。
+CI 在 [`.github/workflows/ci.yml`](.github/workflows/ci.yml)，跑 Python 语法、10 个前端模块的 `node --check`，以及 [`scripts/check_static.py`](scripts/check_static.py) 的版本 / 322 幅诗境 / 92 个字体 / 本机路径检查。完整 50 项冒烟需要本地 1.7GB 诗词库，仍放在本机跑。
 
 ## 仓库边界
 
@@ -171,9 +171,10 @@ CI 在 [`.github/workflows/ci.yml`](.github/workflows/ci.yml)，跑 Python 语�
 ├─ app.py                 # WebView2 窗口入口
 ├─ server.py              # 标准库 HTTP 服务 + SQLite 查询
 ├─ server_favorites.py    # 收藏、批注、圈点与案头备份
+├─ version.py             # 版本号与 Release 地址唯一来源
 ├─ static/
 │  ├─ index.html          # 单页壳
-│  ├─ app.js              # 前端路由、阅读、检索、案头
+│  ├─ js/                 # 10 个前端模块：核心、诗库、首页、历法、地图、阅读、检索、路由、桌面、启动
 │  ├─ style.css           # 纸本视觉
 │  ├─ data/               # 名句、主题、节气、诗境索引等
 │  ├─ fonts/              # 本地字体子集（含 OFL）
@@ -197,8 +198,8 @@ CI 在 [`.github/workflows/ci.yml`](.github/workflows/ci.yml)，跑 Python 语�
 - **诗境还未补齐**：628 首精选里仍有 306 首没有专属诗境。
 - **数据体积大**：全量数据库约 1.7GB，首次构建需要几分钟；仓库只放源码与静态资源。
 - **安装包未签名**：还没有代码签名证书，Windows 首次运行会提示“未知发布者”；校验值随包提供。
-- **自动更新未接**：v247 已发布到 GitHub Releases，应用内还不检查更新；没有签名证书前不做静默更新，后续先做“发现新版本→打开下载页”的手动提示。
-- **结构仍在拆分**：这一版先把收藏、批注、圈点与案头备份拆到 `server_favorites.py`，`server.py` 仍约 17 万字节、`app.js` 九千多行；其余路由与前端模块后续再拆。
+- **只做手动检查更新**：关于页可手动查 GitHub Release，发现新版本后打开下载页；不做后台轮询，也不做静默更新。
+- **结构已拆开**：收藏、批注、圈点与案头备份在 `server_favorites.py`；前端九千多行单体已拆成 `static/js/` 下 10 个按领域脚本。`server.py` 仍约 17 万字节，后续可继续按路由拆。
 - **CI 只跑静态检查**：完整 50 项冒烟需要 1.7GB 诗词库，仍在本机跑。
 
 更细的后续计划见 [`docs/ROADMAP.md`](docs/ROADMAP.md)。
@@ -215,7 +216,7 @@ CI 在 [`.github/workflows/ci.yml`](.github/workflows/ci.yml)，跑 Python 语�
 
 ## 开发记录
 
-早期到 v233 的完整迭代记录保留在 [`docs/development-log.md`](docs/development-log.md)；v234–v247 的版本摘要见 [`CHANGELOG.md`](CHANGELOG.md)。
+早期到 v233 的完整迭代记录保留在 [`docs/development-log.md`](docs/development-log.md)；v234–v248 的版本摘要见 [`CHANGELOG.md`](CHANGELOG.md)。
 
 ## 致谢
 

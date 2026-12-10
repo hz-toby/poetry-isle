@@ -9794,6 +9794,21 @@ html:not([data-desktop="1"]) .win-menu{display:none!important}
 .about-facts{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:0 0 4px}
 .about-facts span{padding:6px 10px;border-radius:7px;background:rgba(241,230,214,.8);font-family:var(--sans);font-size:10px;color:#8D7965}
 .about-facts b{font-family:var(--serif);font-size:13px;font-weight:500;color:#7E4F3C}
+.about-update{
+  display:flex;flex-direction:column;align-items:center;gap:7px;
+  margin:18px 0 0;padding-top:16px;border-top:1px solid rgba(102,79,54,.10);
+}
+.about-update button{
+  min-height:30px;padding:0 15px;border:1px solid rgba(141,103,73,.24);border-radius:7px;
+  background:rgba(255,252,246,.7);color:#6B5846;font-family:var(--sans);font-size:11px;
+  letter-spacing:.06em;cursor:pointer;transition:background .15s ease,border-color .15s ease;
+}
+.about-update button:hover{background:rgba(245,233,216,.9);border-color:rgba(141,103,73,.4)}
+.about-update button:focus-visible{outline:0;box-shadow:0 0 0 2px rgba(141,103,73,.18)}
+.about-update button:disabled{cursor:default;opacity:.62}
+.about-update span{font-family:var(--sans);font-size:10px;letter-spacing:.03em;color:#9B8A76;min-height:14px}
+.about-update span[data-state="new"]{color:#8A4F3D}
+.about-update span[data-state="error"]{color:#9A6A4B}
 
 .desk-toast{
   position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:10060;

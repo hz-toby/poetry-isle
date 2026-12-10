@@ -12,6 +12,7 @@ import socket
 import sys
 import threading
 import time
+import webbrowser
 
 import webview
 
@@ -27,6 +28,7 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
 import server  # noqa: E402  (需要先设好 ROOT)
+import version  # noqa: E402
 
 PORT = server.PORT
 
@@ -286,6 +288,16 @@ class WindowChrome:
             pass
         return True
 
+    def open_external(self, url):
+        """只允许打开诗屿自己的 GitHub 页面，避免 JS 把窗口带跑。"""
+        try:
+            if not str(url).startswith(version.REPO_URL):
+                return False
+            webbrowser.open(str(url))
+            return True
+        except Exception:
+            return False
+
     def start_drag(self):
         if self.is_maximized() or self._drag_lock.locked():
             return False
@@ -424,7 +436,7 @@ def main():
     chrome = WindowChrome(maximized=geo.get("max", False))
     win = webview.create_window(
         "诗屿",
-        url="http://127.0.0.1:%d/?desktop=1&v=247" % PORT,
+        url="http://127.0.0.1:%d/?desktop=1&v=%s" % (PORT, version.VERSION_TAG.lstrip("v")),
         width=geo.get("w", 1280),
         height=geo.get("h", 880),
         x=geo.get("x"),

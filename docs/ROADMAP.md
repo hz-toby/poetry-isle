@@ -1,6 +1,6 @@
 # 路线与待办
 
-当前版本 v247。这里记录“下一步做什么”，不是承诺；优先级按阿状的反馈调整。
+当前版本 v248。这里记录“下一步做什么”，不是承诺；优先级按阿状的反馈调整。
 
 ## 先等一轮真实使用反馈
 
@@ -16,18 +16,18 @@
 
 ## 工程
 
-- 把 `server.py` / `app.js` 按领域拆模块，先补路由级测试，再动结构；这一版已把收藏、批注、圈点与案头备份拆到 `server_favorites.py`，`app.py` 复用 `server.STATE_DIR`，其余路由与 `app.js` 仍待拆。
+- ~~把 `app.js` 按领域拆模块~~：已完成，拆成 `static/js/` 下 10 个脚本，`index.html` 按序加载；`server.py` 已拆出 `server_favorites.py`，其余路由仍可继续按领域拆。
 - ~~给 `smoke_test.py` 加源码模式~~：已完成，`--source` 跳过“打包产物”，源码模式 49 项。
 - ~~加 GitHub Actions~~：已完成，跑 `node --check`、`python -m compileall`、322 幅诗境 / 92 个字体 / 本机路径静态检查；数据库相关测试仍本地跑。
-- ~~多宽度截图回归~~：已完成基础版 `tests/ui_regression.py`，覆盖 DPR 1 / 1.5 / 2 与 1280 / 1920 / 2560，另测 Ctrl+K、`?`、`/`、`F`、`←/→`、`Esc`。后续再补主题、案头、3840。
-- 自动更新：v247 已发布到 GitHub Releases；应用内还没有检查更新。先做手动提示，等代码签名证书到位再考虑静默更新。
-- 代码签名：需要一张 Windows 代码签名证书；没有证书前，安装包只能标注“未签名”。
+- ~~多宽度截图回归~~：已完成基础版 `tests/ui_regression.py`，覆盖 DPR 1 / 1.5 / 2 与 1280 / 1920 / 2560，另测 Ctrl+K、`?`、`/`、`F`、`←/→`、`Esc` 与检查更新。后续再补主题、案头、3840。
+- ~~应用内检查更新~~：已完成手动版，关于页可查 GitHub Release 并打开下载页；按用户决定不再购买代码签名证书，静默更新不列入近期计划。
+- 代码签名：按用户决定不再购买证书；安装包保持未签名，Release 中明确标注并附 SHA256。
 - 提供预构建数据库的 Release 资产：已由安装包解决，安装包内含 1.7GB 数据库。
 
 ## 发布
 
 - 仓库已公开：`https://github.com/hz-toby/poetry-isle`，默认分支 `main`。
-- v247 Release 已发布：`ShiYu-v247-win64-setup.exe` + `SHA256.txt`，安装包和哈希都已挂到 GitHub Releases。
+- v248 Release 待发布：`ShiYu-v248-win64-setup.exe` + `SHA256.txt`；v247 仍保留为上一版。
 - Release 说明里写清：Windows 10/11、WebView2、数据库版本、SHA256、安装包未签名，以及“诗境图为 AI 辅助生成后人工整理”。
 - 公开仓库下，先确认 `enrich.db` 与第三方语料的再分发条款；拿不准就不附数据库。
 

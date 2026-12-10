@@ -5,13 +5,19 @@
     python scripts/check_static.py
 """
 import json
-import os
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 STATIC = ROOT / "static"
+VERSION = "v248"
+CACHE_VERSION = "v=248"
+APP_MODULES = [
+    "app-core.js", "app-library.js", "app-home.js", "app-almanac.js",
+    "app-atlas.js", "app-reader.js", "app-search.js", "app-route.js",
+    "app-desk.js", "app-boot.js",
+]
 ERRORS = []
 
 
@@ -26,42 +32,54 @@ def read(path):
 
 def main():
     index = STATIC / "index.html"
-    app_js = STATIC / "app.js"
+    app_modules = [STATIC / "js" / name for name in APP_MODULES]
     style_css = STATIC / "style.css"
     scenes_file = STATIC / "data" / "scenes.json"
 
-    for path in (index, app_js, style_css, scenes_file, ROOT / "app.py", ROOT / "server.py",
-                 ROOT / "server_favorites.py"):
+    required = [index, style_css, scenes_file, ROOT / "app.py", ROOT / "server.py",
+                ROOT / "server_favorites.py", ROOT / "version.py"] + app_modules
+    for path in required:
         check(path.is_file(), "缺少文件：%s" % path.relative_to(ROOT))
 
     if ERRORS:
         return report()
 
     html = read(index)
-    check("v247" in html, "index.html 版本号不是 v247")
-    check("app.js?v=247" in html, "index.html 没有引用 app.js?v=247")
-    check("style.css?v=247" in html, "index.html 没有引用 style.css?v=247")
+    check(VERSION in html, "index.html 版本号不是 %s" % VERSION)
+    check("style.css?%s" % CACHE_VERSION in html,
+          "index.html 没有引用 style.css?%s" % CACHE_VERSION)
+    for name in APP_MODULES:
+        check("/js/%s?%s" % (name, CACHE_VERSION) in html,
+              "index.html 没有按顺序引用 /js/%s?%s" % (name, CACHE_VERSION))
+    check(not (STATIC / "app.js").exists(), "static/app.js 仍存在，旧单体没有清掉")
 
-    js = read(app_js)
-    check("?v=247" in js, "app.js 没有 v247 缓存号")
-    check("RESUME_KEY" in js, "app.js 缺少 v247 续读键")
-    check("shiyu.resume." in js, "app.js 缺少续读存储前缀")
+    js = "\n".join(read(path) for path in app_modules)
+    check("RESUME_KEY" in js, "前端模块缺少续读键")
+    check("shiyu.resume." in js, "前端模块缺少续读存储前缀")
     check("prefers-reduced-motion" in js or "reduced-motion" in js,
-          "app.js 缺少减少动效处理")
+          "前端模块缺少减少动效处理")
+    check("checkForUpdates" in js and "api.github.com/repos/hz-toby/poetry-isle" in js,
+          "前端模块缺少手动检查更新")
+    check("open_external" in js, "前端模块缺少外链桥接调用")
 
     app = read(ROOT / "app.py")
     check("private_mode=False" in app, "app.py 没有关闭 WebView2 隐私模式")
     check("storage_path=WEBVIEW_DIR" in app, "app.py 没有固定 WebView2 存储目录")
     check("STATE_DIR = server.STATE_DIR" in app, "app.py 没有复用 server 的用户状态目录")
-    check("?desktop=1&v=247" in app, "app.py 启动 URL 不是 v247")
+    check("version.VERSION_TAG" in app, "app.py 启动 URL 没有使用统一版本号")
+    check("def open_external" in app, "app.py 没有外链桥接方法")
 
     server = read(ROOT / "server.py")
     check("from server_favorites import FavoritesStore" in server,
           "server.py 没有从独立模块导入收藏存储")
+    check("from version import VERSION, VERSION_TAG, RELEASES_URL" in server,
+          "server.py 没有从 version.py 读取版本")
     check('FAV_DB = os.path.join(STATE_DIR, "favorites.db")' in server,
           "server.py 收藏库没有放到用户目录")
     check("os.makedirs(STATE_DIR, exist_ok=True)" in server,
           "server.py 没有在启动时创建用户状态目录")
+    check('p == "/api/version"' in server, "server.py 缺少 /api/version")
+    check('p.startswith("/js/")' in server, "server.py 没有放行 /js/ 前端模块")
 
     try:
         scenes = json.loads(read(scenes_file))
@@ -86,7 +104,7 @@ def main():
 
     # 防止把本机绝对路径带进公开仓库。
     leaks = []
-    for path in [ROOT / "app.py", ROOT / "server.py", index, app_js, style_css]:
+    for path in [ROOT / "app.py", ROOT / "server.py", index, style_css] + app_modules:
         text = read(path)
         for pattern in (r"C:\\Users\\[^\s\"']+", r"/Users/[^\s\"']+"):
             for match in re.finditer(pattern, text):
@@ -102,7 +120,7 @@ def report():
         for error in ERRORS:
             print(" - %s" % error)
         return 1
-    print("静态检查通过：版本号、322 幅诗境、92 个字体、存储配置、无本机路径。")
+    print("静态检查通过：版本号、10 个前端模块、322 幅诗境、92 个字体、存储与更新配置、无本机路径。")
     return 0
 
 

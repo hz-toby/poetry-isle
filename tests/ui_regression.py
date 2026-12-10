@@ -184,6 +184,49 @@ def test_deeplink_nav(browser):
     context.close()
 
 
+def test_update_check(browser):
+    context = browser.new_context(viewport={"width": 1280, "height": 880}, device_scale_factor=1)
+    page = context.new_page()
+    errors = []
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    page.add_init_script(
+        "window.__opened=[];window.open=function(u){window.__opened.push(u);return null;};"
+    )
+    page.route(
+        "https://api.github.com/repos/hz-toby/poetry-isle/releases/latest",
+        lambda route: route.fulfill(
+            status=200,
+            content_type="application/json",
+            body='{"tag_name":"v249","html_url":"https://github.com/hz-toby/poetry-isle/releases/tag/v249"}',
+        ),
+    )
+    page.goto(BASE + "?desktop=1", wait_until="networkidle", timeout=30000)
+    page.wait_for_function("() => document.body && !document.body.classList.contains('booting')", timeout=20000)
+    page.locator("#winMenuBtn").click()
+    page.wait_for_timeout(150)
+    page.locator('[data-win-menu="about"]').click()
+    page.wait_for_timeout(250)
+    check(page.locator("#aboutSheet").is_visible(), "关于页没有打开")
+    page.locator("#aboutCheckUpdate").click()
+    page.wait_for_function(
+        "() => document.querySelector('#aboutUpdateStatus').textContent.includes('v249')",
+        timeout=10000,
+    )
+    status = page.locator("#aboutUpdateStatus").inner_text()
+    button = page.locator("#aboutCheckUpdate").inner_text()
+    check("有新版本" in status, "检查更新没有提示新版本：%s" % status)
+    check("打开下载页" in button, "有新版本时按钮没有切换：%s" % button)
+    page.locator("#aboutCheckUpdate").click()
+    page.wait_for_timeout(300)
+    opened = page.evaluate("() => window.__opened")
+    check(
+        bool(opened) and opened[-1] == "https://github.com/hz-toby/poetry-isle/releases/tag/v249",
+        "打开下载页没有去到 Release：%s" % opened,
+    )
+    check(not errors, "检查更新页面报错：%s" % "；".join(errors[:3]))
+    context.close()
+
+
 def main():
     parser = argparse.ArgumentParser(description="诗屿 UI 回归")
     parser.add_argument("--port", type=int, default=8399)
@@ -202,6 +245,7 @@ def main():
                 test_layout(browser, dpr, width, height)
             test_keyboard(browser)
             test_deeplink_nav(browser)
+            test_update_check(browser)
             browser.close()
     finally:
         if proc is not None:
@@ -216,7 +260,7 @@ def main():
         for error in ERRORS:
             print(" - %s" % error)
         return 1
-    print("UI 回归通过：4 组高 DPI 版式、Ctrl+K、?、/、F、←/→、Esc、深链翻页全链路。")
+    print("UI 回归通过：4 组高 DPI 版式、Ctrl+K、?、/、F、←/→、Esc、深链翻页、检查更新全链路。")
     return 0
 
 

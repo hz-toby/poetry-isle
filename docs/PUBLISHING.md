@@ -6,7 +6,7 @@
 
 - 仓库名：`poetry-isle`。
 - 可见性：**公开（Public）**。
-- 仓库地址：`https://github.com/hz-toby/poetry-isle`，公开仓库；v247 Release 已发布，含安装包与 `SHA256.txt`。
+- 仓库地址：`https://github.com/hz-toby/poetry-isle`，公开仓库；v248 Release 已发布，含安装包与 `SHA256.txt`。
 - 图片说明：诗境、页边枝、地图墨块、纸纹为 **AI 辅助生成**后人工筛选、裁切、调色；README、NOTICE、`docs/DATA_PROVENANCE.md` 都已写明，不冒充历史图像。
 - 许可证：暂按 MIT，版权名写 `Poetry Isle contributors`；如果要改成个人名字或别的协议，先改 `LICENSE` 和 `README.md`。
 - 数据库：Release 的 Windows 安装包附带 `poetry.db` / `enrich.db` / `imagery.db` / `pinyin.db` / `place.db`；Git 仓库仍不提交这些文件。
@@ -34,7 +34,7 @@ git status --short
 ```powershell
 git init -b main
 git add .
-git commit -m "chore: initial public snapshot (v247)"
+git commit -m "chore: initial public snapshot (v248)"
 ```
 
 ## 3. 推到 GitHub
@@ -52,11 +52,11 @@ git push -u origin main
 
 1. 在源码根跑 `pwsh -File .\installer\build-installer.ps1`，构建 exe 并编译安装包。
 2. Release 上传：
-   - `dist\installer\ShiYu-v247-win64-setup.exe`
+   - `dist\installer\ShiYu-v248-win64-setup.exe`
    - `dist\installer\SHA256.txt`
    - 可选：`dist\ShiYu.exe`（给只想替换 exe 的老用户）
-3. 有代码签名证书时，先 `signtool sign /fd SHA256 /tr <时间戳> /td SHA256 <安装包>`，再算 SHA256；没有证书就在 Release 说明里明确写“未签名，Windows 会提示未知发布者”，不要冒充已签名。
-4. 本次构建：`ShiYu-v247-win64-setup.exe` 633,797,609 字节，SHA256 `699900ACBBC386FFDD35ECF17AEB72D7C1FA11DCB241E572DC5429506D82372F`。
+3. 本项目按用户决定不做代码签名；Release 说明里明确写“未签名，Windows 会提示未知发布者”，并附 SHA256，不要冒充已签名。
+4. 本次构建：`ShiYu-v248-win64-setup.exe` 633,802,540 字节，SHA256 `AF9B1A7AEED0A5AD56D4FA0A641B3E25859BBFAC727FC4349BA24A9B99CD60C2`。
 5. 安装包已经包含 `data\*.db`、`static\`、`使用说明.txt`、`LICENSE`、`NOTICE.md`；不要再额外压一个重复的 zip。
 6. **不要**把 `favorites.db`、`exports/`、`backups/` 或个人截图打进包。
 7. Release 说明里再写一句：诗境图为 AI 辅助生成后人工整理，不是历史图像。

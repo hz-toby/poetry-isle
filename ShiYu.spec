@@ -8,7 +8,7 @@ from PyInstaller.utils.hooks import collect_submodules
 ROOT = os.path.dirname(os.path.abspath(SPEC))
 
 datas = []
-hiddenimports = ['server', 'pypinyin']
+hiddenimports = ['server', 'version', 'pypinyin']
 datas += collect_data_files('zhconv')
 datas += collect_data_files('pypinyin')
 hiddenimports += collect_submodules('zhconv')

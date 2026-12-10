@@ -50,16 +50,18 @@
 | 地图 | `/api/place`、`/api/place_duo`、`/api/road`、`/api/read_places` | 19 处地点、两朝对照、诗路 |
 | 词牌 | `/api/cipai` | 141 个词牌与作品列表 |
 | 案头 | `/api/favs`、`/api/fav/export`、`/api/fav/import`、`/api/fav/note`、`/api/dot` | 收藏、批注、圈点、备份 |
-| 静态 | `/static/*`、`/data/*` | 页面、字体、诗境图、JSON |
+| 版本 | `/api/version` | 应用版本、Release 地址 |
+| 静态 | `/static/*`、`/js/*`、`/data/*` | 页面、前端模块、字体、诗境图、JSON |
 
 `favorites.db` 在首次写入时创建；`poetry.db` 与 `enrich.db` 以只读查询为主；`place.db` 在第一次访问地图时生成。
 
 ## 前端
 
 - `static/index.html` 是一个壳：纸色自绘标题栏、导航、各频道容器、阅读页、案头都在这里。
-- `static/app.js` 负责 hash 路由（`#library`、`#p=<id>`、`#author=`、`#theme` 等）、API 请求、渲染、键盘、Canvas 卡片，以及标题栏拖动 / 缩放 / 三键的 JS 绑定。
+- `static/js/` 按领域拆成 10 个经典脚本，由 `index.html` 按序加载：`app-core`、`app-library`、`app-home`、`app-almanac`、`app-atlas`、`app-reader`、`app-search`、`app-route`、`app-desk`、`app-boot`。共享状态和 DOM 引用在 `app-core`，初始化在最后的 `app-boot`。
+- 前端负责 hash 路由（`#library`、`#p=<id>`、`#author=`、`#theme` 等）、API 请求、渲染、键盘、Canvas 卡片，以及标题栏拖动 / 缩放 / 三键的 JS 绑定。
 - `static/style.css` 用 CSS 变量控制纸色、墨色、朱砂、字号；桌面优先，1280–4K 做断点收口。
-- 没有 React / Vue / 构建工具；改完刷新即可。版本号用 `?v=240` 这类查询串做缓存失效。
+- 没有 React / Vue / 构建工具；改完刷新即可。版本号用 `?v=248` 这类查询串做缓存失效。
 
 ## 数据层
 
@@ -75,7 +77,7 @@
 
 `build.ps1` 的顺序：
 
-1. 检查 Python / PyInstaller / Node、字体子集数量、OFL、`app.js` 语法。
+1. 检查 Python / PyInstaller / Node、字体子集数量、OFL、`static/js/` 下 10 个模块的语法。
 2. 用 `seal_audit.py`、`author_years.py`、`quote_check.py` 做数据审计。
 3. `PyInstaller --noconfirm --clean ShiYu.spec`。
 4. 默认替换根目录 `ShiYu.exe`、备份旧 exe、启动并跑 `smoke_test.py`；`-NoRestart` 只构建到 `dist/`。
@@ -84,8 +86,8 @@
 
 ## 已知技术债
 
-- `server.py` 与 `app.js` 都是单文件大块，后续可按“检索 / 阅读 / 地图 / 案头”拆模块，但要先补路由级测试。
-- `smoke_test.py` 的“打包产物”检查要求根目录有 exe；纯源码开发时不够顺手。
+- `server.py` 仍是单文件大块（约 17 万字节），已拆出收藏层和版本层；后续可按“检索 / 阅读 / 地图 / 案头”继续拆路由。
+- `smoke_test.py` 的“打包产物”检查要求根目录有 exe；纯源码开发时用 `--source` 跳过。
 - 数据构建依赖多个外部仓库，首次搭建门槛偏高；后续可提供预构建 DB 的 Release 资产或下载脚本。
 - 目前是 Windows / WebView2 单平台；跨平台不是当前目标。
-- 没有 CI；多宽度巡检仍是本地 Playwright 脚本。
+- CI 只跑静态检查；完整 50 项冒烟和多 DPI UI 回归仍需本地 1.7GB 数据库。

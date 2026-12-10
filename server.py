@@ -18,6 +18,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 from server_favorites import FavoritesStore
+from version import VERSION, VERSION_TAG, RELEASES_URL
 
 def _app_root():
     """打包成 exe 后，资源（data / static）在 exe 旁边，而不是临时解压目录。"""
@@ -29,6 +30,11 @@ def _app_root():
 ROOT = _app_root()
 DB = os.path.join(ROOT, "data", "poetry.db")
 STATIC = os.path.join(ROOT, "static")
+APP_MODULES = (
+    "app-core.js", "app-library.js", "app-home.js", "app-almanac.js",
+    "app-atlas.js", "app-reader.js", "app-search.js", "app-route.js",
+    "app-desk.js", "app-boot.js",
+)
 PORT = int(os.environ.get("SHIYU_PORT", "8390"))
 
 GENRES = ["唐诗", "宋诗", "宋词", "元曲", "诗经", "楚辞", "清词", "汉诗"]
@@ -3902,6 +3908,12 @@ class Handler(BaseHTTPRequestHandler):
         qs = parse_qs(u.query)
         p = u.path
         try:
+            if p == "/api/version":
+                return self.send_json({
+                    "version": VERSION,
+                    "tag": VERSION_TAG,
+                    "releases": RELEASES_URL,
+                })
             if p == "/api/search":
                 q = (qs.get("q", [""])[0] or "").strip()
                 genre = (qs.get("genre", [""])[0] or "").strip()
@@ -4177,7 +4189,29 @@ class Handler(BaseHTTPRequestHandler):
             if p == "/style.css":
                 return self.send_file(os.path.join(STATIC, "style.css"), "text/css; charset=utf-8")
             if p == "/app.js":
-                return self.send_file(os.path.join(STATIC, "app.js"), "application/javascript; charset=utf-8")
+                # 兼容旧书签、旧测试与旧前端缓存：按顺序拼出同一份脚本。
+                chunks = []
+                for name in APP_MODULES:
+                    fp = os.path.join(STATIC, "js", name)
+                    if not os.path.isfile(fp):
+                        return self.send_json({"error": "missing %s" % name}, 500)
+                    with open(fp, "r", encoding="utf-8") as f:
+                        chunks.append(f.read())
+                data = "\n".join(chunks).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/javascript; charset=utf-8")
+                self.send_header("Content-Length", str(len(data)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(data)
+                return
+            if p.startswith("/js/"):
+                rel = p[len("/js/"):]
+                parts = [x for x in rel.split("/") if x and x not in (".", "..")]
+                if len(parts) == 1 and parts[0].endswith(".js"):
+                    fp = os.path.join(STATIC, "js", parts[0])
+                    if os.path.isfile(fp):
+                        return self.send_file(fp, "application/javascript; charset=utf-8")
             if p == "/boot.js":
                 return self.send_file(os.path.join(STATIC, "boot.js"), "application/javascript; charset=utf-8")
             if p == "/data/scenes.json":

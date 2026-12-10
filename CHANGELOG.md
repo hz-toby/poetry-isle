@@ -1,5 +1,15 @@
 # Changelog
 
+## v248 · 2026-12-10
+
+- 前端九千多行 `static/app.js` 按领域拆成 `static/js/` 下 10 个脚本：核心、诗库、首页、历法、地图、阅读、检索、路由、桌面、启动；`index.html` 按顺序加载，服务端保留 `/app.js` 兼容旧缓存与旧测试。
+- 新增 `version.py` 作为版本号唯一来源（`2.48.0` / `v248`），`server.py` 增加 `/api/version`，`app.py` 启动 URL 与版本提示共用同一版本号。
+- 关于页新增「检查更新」：用户点击时才请求 GitHub Release，比较版本后可直接打开下载页；不做后台轮询，也不做静默更新。`app.py` 新增 `open_external`，只允许打开诗屿自己的 GitHub 页面。
+- `tests/ui_regression.py` 补检查更新链路（拦截 GitHub API，验证新版本提示与下载页跳转）；`smoke_test.py` 改为读取拆分后的前端源码。
+- `scripts/check_static.py`、`build.ps1` 与 CI 改为检查 10 个前端模块，新增 `version.py`、`/api/version`、`/js/` 路由与本机路径检查。
+- 构建与安装包升级到 `2.48.0.0`；安装包实测 633,802,540 字节，SHA256 `AF9B1A7AEED0A5AD56D4FA0A641B3E25859BBFAC727FC4349BA24A9B99CD60C2`；覆盖安装后 50 项冒烟与 UI 回归全过。
+- 按用户决定不再购买代码签名证书；安装包保持未签名，Release 中明确标注“未知发布者”与 SHA256。
+
 ## 工程批次 · 2026-12-09（v247 安装版）
 
 - 新增 Inno Setup 7 安装包：按用户安装到 `%LOCALAPPDATA%\Programs\ShiYu`，开始菜单、桌面快捷方式、卸载项、中文向导与 `SHA256.txt` 齐备；当前未签名。
