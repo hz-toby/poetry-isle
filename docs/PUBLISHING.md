@@ -6,7 +6,7 @@
 
 - 仓库名：`poetry-isle`。
 - 可见性：**公开（Public）**。
-- 仓库地址：`https://github.com/hz-toby/poetry-isle`，公开仓库；v248 Release 已发布，含安装包与 `SHA256.txt`。
+- 仓库地址：`https://github.com/hz-toby/poetry-isle`，公开仓库；v248 Release 已发布：`https://github.com/hz-toby/poetry-isle/releases/tag/v248`，含安装包（asset `858189540`）与 `SHA256.txt`（asset `858192832`）。
 - 图片说明：诗境、页边枝、地图墨块、纸纹为 **AI 辅助生成**后人工筛选、裁切、调色；README、NOTICE、`docs/DATA_PROVENANCE.md` 都已写明，不冒充历史图像。
 - 许可证：暂按 MIT，版权名写 `Poetry Isle contributors`；如果要改成个人名字或别的协议，先改 `LICENSE` 和 `README.md`。
 - 数据库：Release 的 Windows 安装包附带 `poetry.db` / `enrich.db` / `imagery.db` / `pinyin.db` / `place.db`；Git 仓库仍不提交这些文件。
@@ -71,8 +71,8 @@ GitHub Actions 的 `CI` workflow 会在 push / PR 时跑静态检查；它不跑
 - 仓库超过 1GB 再考虑把 `static/scenes/` 拆到 Release 或 LFS。
 - 不要把 `poetry.db` 提交进 Git；它超过 GitHub 单文件限制。
 
-## 6. 第一次发布后
+## 6. 发布后设置（v248 已完成）
 
-- 在仓库 About 里填一句简介、主页、Topics：`python`、`pywebview`、`chinese-poetry`、`offline`、`desktop`。
-- 开 Issues，贴 `bug_report.yml` / `feature_request.yml`。
-- 公开仓库的 demo 图用 `docs/screenshots/` 里现成的 5 张，不要再截含个人批注的案头。
+- 仓库 About 已填简介、主页、Topics：`chinese-poetry`、`inno-setup`、`offline`、`poetry`、`pyinstaller`、`webview2`、`windows-desktop`。
+- Issues 已开启，`bug_report.yml` / `feature_request.yml` 已就位。
+- 公开仓库的 demo 图使用 `docs/screenshots/` 里现成的 5 张，不截含个人批注的案头。

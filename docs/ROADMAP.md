@@ -27,8 +27,9 @@
 ## 发布
 
 - 仓库已公开：`https://github.com/hz-toby/poetry-isle`，默认分支 `main`。
-- v248 Release 待发布：`ShiYu-v248-win64-setup.exe` + `SHA256.txt`；v247 仍保留为上一版。
-- Release 说明里写清：Windows 10/11、WebView2、数据库版本、SHA256、安装包未签名，以及“诗境图为 AI 辅助生成后人工整理”。
+- v248 Release 已发布（2026-12-10）：`https://github.com/hz-toby/poetry-isle/releases/tag/v248`，含 `ShiYu-v248-win64-setup.exe` 与 `SHA256.txt`；v247 仍保留为上一版。
+- Release 说明已写清：Windows 10/11、WebView2、数据库版本、SHA256、安装包未签名，以及“诗境图为 AI 辅助生成后人工整理”。
+- CI run `48451893912` 结论 success；公开仓库提交 `e73a058` 与 Release tag `v248` 指向同一提交。
 - 公开仓库下，先确认 `enrich.db` 与第三方语料的再分发条款；拿不准就不附数据库。
 
 ## 暂不做
