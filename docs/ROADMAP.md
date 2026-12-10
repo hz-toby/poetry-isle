@@ -20,14 +20,14 @@
 - ~~给 `smoke_test.py` 加源码模式~~：已完成，`--source` 跳过“打包产物”，源码模式 49 项。
 - ~~加 GitHub Actions~~：已完成，跑 `node --check`、`python -m compileall`、322 幅诗境 / 92 个字体 / 本机路径静态检查；数据库相关测试仍本地跑。
 - ~~多宽度截图回归~~：已完成基础版 `tests/ui_regression.py`，覆盖 DPR 1 / 1.5 / 2 与 1280 / 1920 / 2560，另测 Ctrl+K、`?`、`/`、`F`、`←/→`、`Esc`。后续再补主题、案头、3840。
-- 自动更新：等公开仓库地址与代码签名证书确定后，接 GitHub Releases 的版本检查、下载、校验与静默安装。
+- 自动更新：v247 已发布到 GitHub Releases；应用内还没有检查更新。先做手动提示，等代码签名证书到位再考虑静默更新。
 - 代码签名：需要一张 Windows 代码签名证书；没有证书前，安装包只能标注“未签名”。
 - 提供预构建数据库的 Release 资产：已由安装包解决，安装包内含 1.7GB 数据库。
 
 ## 发布
 
-- 仓库名已定：`poetry-isle`，公开仓库。
-- Release 附件：`ShiYu-v247-win64-setup.exe` + `SHA256.txt`；exe + `data/` + `static/` + 使用说明都在安装包里，不再另发 zip。
+- 仓库已公开：`https://github.com/hz-toby/poetry-isle`，默认分支 `main`。
+- v247 Release 已发布：`ShiYu-v247-win64-setup.exe` + `SHA256.txt`，安装包和哈希都已挂到 GitHub Releases。
 - Release 说明里写清：Windows 10/11、WebView2、数据库版本、SHA256、安装包未签名，以及“诗境图为 AI 辅助生成后人工整理”。
 - 公开仓库下，先确认 `enrich.db` 与第三方语料的再分发条款；拿不准就不附数据库。
 

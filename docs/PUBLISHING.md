@@ -6,6 +6,7 @@
 
 - 仓库名：`poetry-isle`。
 - 可见性：**公开（Public）**。
+- 仓库地址：`https://github.com/hz-toby/poetry-isle`，公开仓库；v247 Release 已发布，含安装包与 `SHA256.txt`。
 - 图片说明：诗境、页边枝、地图墨块、纸纹为 **AI 辅助生成**后人工筛选、裁切、调色；README、NOTICE、`docs/DATA_PROVENANCE.md` 都已写明，不冒充历史图像。
 - 许可证：暂按 MIT，版权名写 `Poetry Isle contributors`；如果要改成个人名字或别的协议，先改 `LICENSE` 和 `README.md`。
 - 数据库：Release 的 Windows 安装包附带 `poetry.db` / `enrich.db` / `imagery.db` / `pinyin.db` / `place.db`；Git 仓库仍不提交这些文件。
