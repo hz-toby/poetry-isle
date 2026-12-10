@@ -197,7 +197,7 @@ def test_update_check(browser):
         lambda route: route.fulfill(
             status=200,
             content_type="application/json",
-            body='{"tag_name":"v250","html_url":"https://github.com/hz-toby/poetry-isle/releases/tag/v250"}',
+            body='{"tag_name":"v251","html_url":"https://github.com/hz-toby/poetry-isle/releases/tag/v251"}',
         ),
     )
     page.goto(BASE + "?desktop=1", wait_until="networkidle", timeout=30000)
@@ -209,7 +209,7 @@ def test_update_check(browser):
     check(page.locator("#aboutSheet").is_visible(), "关于页没有打开")
     page.locator("#aboutCheckUpdate").click()
     page.wait_for_function(
-        "() => document.querySelector('#aboutUpdateStatus').textContent.includes('v250')",
+        "() => document.querySelector('#aboutUpdateStatus').textContent.includes('v251')",
         timeout=10000,
     )
     status = page.locator("#aboutUpdateStatus").inner_text()
@@ -220,7 +220,7 @@ def test_update_check(browser):
     page.wait_for_timeout(300)
     opened = page.evaluate("() => window.__opened")
     check(
-        bool(opened) and opened[-1] == "https://github.com/hz-toby/poetry-isle/releases/tag/v250",
+        bool(opened) and opened[-1] == "https://github.com/hz-toby/poetry-isle/releases/tag/v251",
         "打开下载页没有去到 Release：%s" % opened,
     )
     check(not errors, "检查更新页面报错：%s" % "；".join(errors[:3]))

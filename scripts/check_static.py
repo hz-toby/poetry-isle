@@ -11,8 +11,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 STATIC = ROOT / "static"
-VERSION = "v249"
-CACHE_VERSION = "v=249"
+VERSION = "v250"
+CACHE_VERSION = "v=250"
 APP_MODULES = [
     "app-core.js", "app-library.js", "app-home.js", "app-almanac.js",
     "app-atlas.js", "app-reader.js", "app-search.js", "app-route.js",
@@ -52,8 +52,18 @@ def main():
         check("/js/%s?%s" % (name, CACHE_VERSION) in html,
               "index.html 没有按顺序引用 /js/%s?%s" % (name, CACHE_VERSION))
     check(not (STATIC / "app.js").exists(), "static/app.js 仍存在，旧单体没有清掉")
+    check((STATIC / "scenes" / "home-hanjiang-key.webp").is_file(),
+          "缺少首页冬季主图 WebP")
+    check(not (STATIC / "scenes" / "home-hanjiang-key.png").exists(),
+          "首页冬季主图 PNG 仍在 static")
+    check((STATIC / "paper-authored.webp").is_file(), "缺少纸纹 WebP")
+    check(not (STATIC / "paper-authored.jpg").exists(), "旧纸纹 JPG 仍在 static")
+    check(not list((STATIC / "data").glob("*.bak*")), "static/data 仍有旧备份")
+    check(not list((STATIC / "scenes" / "search-deco").glob("*-raw.png")),
+          "搜索页装饰仍有未裁切 raw 图")
 
     js = "\n".join(read(path) for path in app_modules)
+    check("home-hanjiang-key.png" not in js, "前端仍回退到冬季主图 PNG")
     check("RESUME_KEY" in js, "前端模块缺少续读键")
     check("shiyu.resume." in js, "前端模块缺少续读存储前缀")
     check("prefers-reduced-motion" in js or "reduced-motion" in js,
@@ -80,6 +90,9 @@ def main():
           "server.py 没有在启动时创建用户状态目录")
     check('p == "/api/version"' in server, "server.py 缺少 /api/version")
     check('p.startswith("/js/")' in server, "server.py 没有放行 /js/ 前端模块")
+    check('cache = "no-cache"' in server, "server.py 图片没有改为每次校验缓存")
+    check('"X-Content-Type-Options", "nosniff"' in server,
+          "server.py 缺少 X-Content-Type-Options")
 
     try:
         scenes = json.loads(read(scenes_file))
@@ -120,7 +133,7 @@ def report():
         for error in ERRORS:
             print(" - %s" % error)
         return 1
-    print("静态检查通过：版本号、10 个前端模块、442 幅诗境、92 个字体、存储与更新配置、无本机路径。")
+    print("静态检查通过：版本号、10 个前端模块、442 幅诗境、92 个字体、WebP 大图、缓存与存储配置、无本机路径。")
     return 0
 
 

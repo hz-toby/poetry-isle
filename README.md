@@ -11,9 +11,9 @@
 
 ## 下载
 
-Windows 10 / 11，64 位。安装包约 633MB，已带全量诗词库、注释与 442 幅诗境图：
+Windows 10 / 11，64 位。安装包约 623MB，已带全量诗词库、注释与 442 幅诗境图：
 
-**[下载诗屿 v249 安装包](https://github.com/hz-toby/poetry-isle/releases/latest)**
+**[下载诗屿 v250 安装包](https://github.com/hz-toby/poetry-isle/releases/latest)**
 
 按用户安装到 `%LOCALAPPDATA%\Programs\ShiYu`，不需要管理员权限；收藏、批注、窗口位置和续读记录在 `%LOCALAPPDATA%\ShiYu`，覆盖安装不会丢。
 
@@ -117,11 +117,11 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -NoRestart
 .\installer\build-installer.ps1
 ```
 
-需要 Inno Setup 7，`ISCC.exe` 在 `PATH` 或 `INNO_SETUP_HOME` 里。脚本会先跑 `build.ps1 -NoRestart`，再编译安装包，产物在 `dist\installer\ShiYu-v249-win64-setup.exe`，同时写 `SHA256.txt`。
+需要 Inno Setup 7，`ISCC.exe` 在 `PATH` 或 `INNO_SETUP_HOME` 里。脚本会先跑 `build.ps1 -NoRestart`，再编译安装包，产物在 `dist\installer\ShiYu-v250-win64-setup.exe`，同时写 `SHA256.txt`。
 
 安装到 `%LOCALAPPDATA%\Programs\ShiYu`，按用户安装，不弹 UAC；收藏、批注、窗口位置和续读记录在 `%LOCALAPPDATA%\ShiYu`，覆盖安装不会丢。当前安装包还没有代码签名证书，Windows 首次运行会提示“未知发布者”。
 
-本次 v249 安装包 663,805,054 字节，SHA256 `7D57A059438B541C3A61C4FAFFC49DE22C0637E4581678CDB41E78E2E2448421`；覆盖安装到标准目录后 51 项冒烟全过，UI 回归覆盖 4 组高 DPI、键盘链路、深链翻页与检查更新。
+本次 v250 安装包 652,979,678 字节，SHA256 `B84087CDCC4BE83E07DD9473A0C793CA9465B6D7167493C09D06AB594AA2B728`；覆盖安装到标准目录后 52 项冒烟与 UI 回归全过，UI 回归覆盖 4 组高 DPI、键盘链路、深链翻页与检查更新。
 
 只改了静态资源、想快速重打安装包：
 
@@ -137,7 +137,7 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -NoRestart
 python smoke_test.py --port 8390
 ```
 
-当前版本 51 项冒烟检查。`tests/ui_regression.py` 另外覆盖 4 组高 DPI、键盘链路、深链翻页与检查更新。源码模式没有 `ShiYu.exe` 时加 `--source`，会跳过“打包产物”一项：
+当前版本 52 项冒烟检查（源码模式 51 项）。`tests/ui_regression.py` 另外覆盖 4 组高 DPI、键盘链路、深链翻页与检查更新。源码模式没有 `ShiYu.exe` 时加 `--source`，会跳过“打包产物”一项：
 
 ```powershell
 python smoke_test.py --port 8390 --source
@@ -149,7 +149,7 @@ python smoke_test.py --port 8390 --source
 python tests\ui_regression.py
 ```
 
-CI 在 [`.github/workflows/ci.yml`](.github/workflows/ci.yml)，跑 Python 语法、10 个前端模块的 `node --check`，以及 [`scripts/check_static.py`](scripts/check_static.py) 的版本 / 442 幅诗境 / 92 个字体 / 本机路径检查。完整 51 项冒烟需要本地 1.7GB 诗词库，仍放在本机跑。
+CI 在 [`.github/workflows/ci.yml`](.github/workflows/ci.yml)，跑 Python 语法、10 个前端模块的 `node --check`，以及 [`scripts/check_static.py`](scripts/check_static.py) 的版本 / 442 幅诗境 / 92 个字体 / 本机路径检查。完整 52 项冒烟需要本地 1.7GB 诗词库，仍放在本机跑。
 
 ## 仓库边界
 
@@ -188,7 +188,7 @@ CI 在 [`.github/workflows/ci.yml`](.github/workflows/ci.yml)，跑 Python 语�
 ├─ scripts/check_static.py # CI 用的静态检查
 ├─ tests/ui_regression.py # 键盘链路与高 DPI 回归
 ├─ .github/workflows/     # GitHub Actions
-└─ smoke_test.py          # 51 项冒烟检查
+└─ smoke_test.py          # 52 项冒烟检查（源码模式 51 项）
 ```
 
 ## 已知边界
@@ -200,7 +200,7 @@ CI 在 [`.github/workflows/ci.yml`](.github/workflows/ci.yml)，跑 Python 语�
 - **安装包未签名**：还没有代码签名证书，Windows 首次运行会提示“未知发布者”；校验值随包提供。
 - **只做手动检查更新**：关于页可手动查 GitHub Release，发现新版本后打开下载页；不做后台轮询，也不做静默更新。
 - **结构已拆开**：收藏、批注、圈点与案头备份在 `server_favorites.py`；前端九千多行单体已拆成 `static/js/` 下 10 个按领域脚本。`server.py` 仍约 17 万字节，后续可继续按路由拆。
-- **CI 只跑静态检查**：完整 51 项冒烟需要 1.7GB 诗词库，仍在本机跑。
+- **CI 只跑静态检查**：完整 52 项冒烟需要 1.7GB 诗词库，仍在本机跑。
 
 更细的后续计划见 [`docs/ROADMAP.md`](docs/ROADMAP.md)。
 
@@ -216,7 +216,7 @@ CI 在 [`.github/workflows/ci.yml`](.github/workflows/ci.yml)，跑 Python 语�
 
 ## 开发记录
 
-早期到 v233 的完整迭代记录保留在 [`docs/development-log.md`](docs/development-log.md)；v234–v249 的版本摘要见 [`CHANGELOG.md`](CHANGELOG.md)。
+早期到 v233 的完整迭代记录保留在 [`docs/development-log.md`](docs/development-log.md)；v234–v250 的版本摘要见 [`CHANGELOG.md`](CHANGELOG.md)。
 
 ## 致谢
 

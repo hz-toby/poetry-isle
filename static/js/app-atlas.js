@@ -208,12 +208,12 @@ const MAP_SVG_INK = `
 // 全部是 PNG，不再在这张地图上手画 SVG 小景，也不加网格/山脊/海岸线。
 const MAP_SCENE = `
 <div class="map-mountains" aria-hidden="true">
-  <img class="map-mtn mtn1" src="mountains2-alpha.png" alt="">
+  <img class="map-mtn mtn1" src="mountains2-alpha.webp" alt="">
   <img class="map-mtn mtn2" src="map-mtn.png" alt="">
   <img class="map-mtn mtn3" src="map-mtn.png" alt="">
   <img class="map-mtn mtn4" src="map-mtn.png" alt="">
   <img class="map-mtn mtn5" src="map-mtn.png" alt="">
-  <img class="map-mtn mtn6" src="mountains-alpha.png" alt="">
+  <img class="map-mtn mtn6" src="mountains-alpha.webp" alt="">
   <img class="map-mtn mtn7" src="map-mtn.png" alt="">
   <img class="map-mtn mtn8" src="map-mtn.png" alt="">
 </div>

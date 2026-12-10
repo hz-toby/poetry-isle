@@ -1,12 +1,12 @@
 # 路线与待办
 
-当前版本 v249。这里记录“下一步做什么”，不是承诺；优先级按阿状的反馈调整。
+当前版本 v250。这里记录“下一步做什么”，不是承诺；优先级按阿状的反馈调整。
 
 ## 先等一轮真实使用反馈
 
 - 4K 下纸面仍按 1440 宽居中，留白偏大。要不要加 1600 / 1680 宽的一档，等实际看过再定。
 - 阅读页 `←` / `→` 翻页、`F` 专注、`Esc` 退出已经在 1280–4K 巡检；无边框标题栏与四边缩放已在安装版实测，仍建议在真实鼠标、多显示器与高 DPI 环境再走一遍。
-- `theme-winter-inset.webp` 已无 JS 引用，是否清理待定；《白雪歌送武判官归京》与页首冬景共用 `345149.webp` 的取舍也还没拍板。
+- 《白雪歌送武判官归京》与页首冬景共用 `345149.webp` 的取舍还没拍板；`theme-winter-inset.webp` 已在 v250 清理。
 
 ## 内容
 
@@ -17,7 +17,7 @@
 ## 工程
 
 - ~~把 `app.js` 按领域拆模块~~：已完成，拆成 `static/js/` 下 10 个脚本，`index.html` 按序加载；`server.py` 已拆出 `server_favorites.py`，其余路由仍可继续按领域拆。
-- ~~给 `smoke_test.py` 加源码模式~~：已完成，`--source` 跳过“打包产物”，源码模式 50 项。
+- ~~给 `smoke_test.py` 加源码模式~~：已完成，`--source` 跳过“打包产物”，源码模式 51 项。
 - ~~加 GitHub Actions~~：已完成，跑 `node --check`、`python -m compileall`、442 幅诗境 / 92 个字体 / 本机路径静态检查；数据库相关测试仍本地跑。
 - ~~多宽度截图回归~~：已完成基础版 `tests/ui_regression.py`，覆盖 DPR 1 / 1.5 / 2 与 1280 / 1920 / 2560，另测 Ctrl+K、`?`、`/`、`F`、`←/→`、`Esc` 与检查更新。后续再补主题、案头、3840。
 - ~~应用内检查更新~~：已完成手动版，关于页可查 GitHub Release 并打开下载页；按用户决定不再购买代码签名证书，静默更新不列入近期计划。
@@ -27,7 +27,7 @@
 ## 发布
 
 - 仓库已公开：`https://github.com/hz-toby/poetry-isle`，默认分支 `main`。
-- v249 Release：`https://github.com/hz-toby/poetry-isle/releases/tag/v249`，含 `ShiYu-v249-win64-setup.exe` 与 `SHA256.txt`；v248 保留为上一版。
+- v250 Release：`https://github.com/hz-toby/poetry-isle/releases/tag/v250`，含 `ShiYu-v250-win64-setup.exe` 与 `SHA256.txt`；v249、v248 保留。
 - Release 说明已写清：Windows 10/11、WebView2、数据库版本、SHA256、安装包未签名，以及“诗境图为 AI 辅助生成后人工整理”。
 - v248 的 CI run `48451893912` 结论 success；公开仓库提交 `e73a058` 与 tag `v248` 指向同一提交。
 - v249 的 CI run `48466531431` 结论 success；公开仓库提交 `49b8d93` 与 tag `v249` 指向同一提交。

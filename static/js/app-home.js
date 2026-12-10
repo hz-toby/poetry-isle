@@ -45,7 +45,7 @@ const SEASON_SCENES = {
   spring: "/scenes/theme-season-spring.webp",
   summer: "/scenes/theme-season-summer.webp",
   autumn: "/scenes/theme-season-autumn.webp",
-  winter: "/scenes/home-hanjiang-key.png",
+  winter: "/scenes/home-hanjiang-key.webp",
 };
 
 const POEM_PLACES = [
@@ -202,7 +202,7 @@ async function loadHome() {
     scene && scene.src
       ? scene.src
       : daily && daily.id
-        ? SEASON_SCENES[season.key] || "/scenes/home-hanjiang-key.png"
+        ? SEASON_SCENES[season.key] || "/scenes/home-hanjiang-key.webp"
         : "";
   const art = make("figure", "hd-art");
   const frame = make("div", "hd-art-frame" + (artSrc ? "" : " hd-art-empty"));

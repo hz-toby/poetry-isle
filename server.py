@@ -3886,6 +3886,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
         self.wfile.write(body)
 
@@ -3895,11 +3896,16 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(data)))
-        # 页面与脚本不缓存，方便随时改样式；字体与图标可以缓存
-        self.send_header(
-            "Cache-Control",
-            "max-age=86400" if ctype.startswith(("font/", "image/")) else "no-store",
-        )
+        # 页面与脚本不缓存，方便随时改样式；字体可长缓存，诗境图每次校验，
+        # 避免升级后同名图片仍读到旧缓存。
+        if ctype.startswith("font/"):
+            cache = "public, max-age=86400"
+        elif ctype.startswith("image/"):
+            cache = "no-cache"
+        else:
+            cache = "no-store"
+        self.send_header("Cache-Control", cache)
+        self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
         self.wfile.write(data)
 
@@ -4226,15 +4232,18 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_file(os.path.join(STATIC, "card.js"), "application/javascript; charset=utf-8")
             if p in (
                 "/paper.jpg", "/mountains2.png", "/tower.png", "/boat.png", "/wall.png",
-                "/paper-authored.jpg", "/mountains2-alpha.png", "/mountains-alpha.png",
+                "/paper-authored.webp", "/mountains2-alpha.webp", "/mountains-alpha.webp",
                 "/map-mtn.png", "/map-boat.png", "/map-geese.png", "/map-bamboo.png",
                 "/map-willow.png", "/map-bell.png",
             ):
                 name = p.lstrip("/")
                 fp = os.path.join(STATIC, name)
                 if os.path.exists(fp):
-                    ctype = "image/jpeg" if name.endswith(".jpg") else "image/png"
-                    return self.send_file(fp, ctype)
+                    ext = name.rsplit(".", 1)[-1].lower() if "." in name else ""
+                    ctype = {"webp": "image/webp", "jpg": "image/jpeg",
+                             "jpeg": "image/jpeg", "png": "image/png"}.get(ext)
+                    if ctype:
+                        return self.send_file(fp, ctype)
             if p.startswith("/papers/"):
                 rel = p[len("/papers/"):]
                 parts = [x for x in rel.split("/") if x and x not in (".", "..")]

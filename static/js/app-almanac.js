@@ -984,7 +984,7 @@ async function loadPairList() {
   chipEls();
   if (el.listHead) el.listHead.classList.add("pair-head");
   if (el.pairFrontis) {
-    el.pairFrontisImg.src = "/mountains2-alpha.png";
+    el.pairFrontisImg.src = "/mountains2-alpha.webp";
     el.pairFrontis.hidden = false;
   }
   el.grid.appendChild(themeHub());

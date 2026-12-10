@@ -1,5 +1,15 @@
 # Changelog
 
+## v250 · 2026-12-10
+
+- 整体清理与资源收口：删除 223 项、约 2.34GB 的旧验收图、旧安装包、旧备份、旧源码快照与一次性中间件；移除源码根遗留的 `uninstall.bat` / `uninstall.ps1`，卸载统一走 Windows 设置并保留 `%LOCALAPPDATA%\ShiYu` 用户数据。
+- 首页冬季主图不再同时加载 PNG 与 WebP，改由 `index.html` 单图预载、`app-home.js` 单一路径；山景、纸纹三张大图转 WebP，首页 1440×900 资源从 6,574.9KB 降到 3,582.9KB（45 个请求降到 44 个）。
+- `server.py` 的图片缓存改为每次校验（`no-cache`），字体仍缓存 24 小时；静态与 JSON 响应补 `X-Content-Type-Options: nosniff`，升级后不会读到旧诗境。
+- 首页标题改为「诗屿 · Poetry Isle」，补 `meta description` 与 `color-scheme`；缓存号统一到 `v=250`。
+- 版本升到 `2.50.0` / `v250`，`smoke_test.py` 新增 v250 首页大图与缓存检查，共 52 项（源码模式 51 项）；`scripts/check_static.py` 增加 WebP 大图、旧备份与缓存头检查；`scripts/perf_home.py` 可复测首页资源体积。
+- `dist\ShiYu.exe` 18,612,661 字节，SHA256 `389AD688BF0DEDD309547F79618BA4CB3C2275A5A1860B0D2EAC0B145228D3F2`；安装包 `ShiYu-v250-win64-setup.exe` 652,979,678 字节，SHA256 `B84087CDCC4BE83E07DD9473A0C793CA9465B6D7167493C09D06AB594AA2B728`。
+- 覆盖安装到 `%LOCALAPPDATA%\Programs\ShiYu` 后，安装版 52/52 冒烟与 UI 回归全过；安装包仍未签名，Release 附 SHA256。公开仓库与 Release 同步到 v250，v248 / v249 历史 Release 保留。
+
 ## v249 · 2026-12-10
 
 - 再补两轮共 120 首名篇诗境（唐诗 60、宋词 60）：`scenes.json` 322→442 条，名句可直接落画 199→218 句；精选 628 首里仍缺 248 首（唐诗 141、宋词 107）。

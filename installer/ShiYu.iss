@@ -1,10 +1,10 @@
 ; 诗屿 Windows 安装包（Inno Setup 7）
 ; 构建：installer\build-installer.ps1
-; 产物：dist\installer\ShiYu-v249-win64-setup.exe
+; 产物：dist\installer\ShiYu-v250-win64-setup.exe
 
 #define MyAppName "诗屿"
-#define MyAppVersion "2.49.0"
-#define MyAppVerName "诗屿 v249"
+#define MyAppVersion "2.50.0"
+#define MyAppVerName "诗屿 v250"
 #define MyAppPublisher "诗屿"
 #define MyAppExeName "ShiYu.exe"
 
@@ -23,7 +23,7 @@ PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
 UsePreviousAppDir=yes
 OutputDir=..\dist\installer
-OutputBaseFilename=ShiYu-v249-win64-setup
+OutputBaseFilename=ShiYu-v250-win64-setup
 SetupIconFile=..\icons\app-yo.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 UninstallDisplayName={#MyAppVerName}
@@ -38,8 +38,8 @@ RestartApplications=no
 AllowNoIcons=yes
 LicenseFile=LICENSE.txt
 InfoAfterFile=使用说明.txt
-VersionInfoVersion=2.49.0.0
-VersionInfoProductVersion=2.49.0.0
+VersionInfoVersion=2.50.0.0
+VersionInfoProductVersion=2.50.0.0
 VersionInfoCompany={#MyAppPublisher}
 VersionInfoDescription={#MyAppVerName} 安装程序
 VersionInfoProductName={#MyAppName}
