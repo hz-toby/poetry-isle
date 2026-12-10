@@ -5,15 +5,15 @@
 
 一座放在 Windows 桌面上的离线古诗词园子。
 
-诗屿把 343,118 首诗词、13,894 位作者、注释 / 译文 / 赏析、322 幅诗境图和一套纸本阅读界面，收进一个不联网的本地应用。双击打开，像翻开一册纸书。
+诗屿把 343,118 首诗词、13,894 位作者、注释 / 译文 / 赏析、442 幅诗境图和一套纸本阅读界面，收进一个不联网的本地应用。双击打开，像翻开一册纸书。
 
 ![诗屿首页](docs/screenshots/home.jpg)
 
 ## 下载
 
-Windows 10 / 11，64 位。安装包约 605MB，已带全量诗词库、注释与 322 幅诗境图：
+Windows 10 / 11，64 位。安装包约 633MB，已带全量诗词库、注释与 442 幅诗境图：
 
-**[下载诗屿 v248 安装包](https://github.com/hz-toby/poetry-isle/releases/latest)**
+**[下载诗屿 v249 安装包](https://github.com/hz-toby/poetry-isle/releases/latest)**
 
 按用户安装到 `%LOCALAPPDATA%\Programs\ShiYu`，不需要管理员权限；收藏、批注、窗口位置和续读记录在 `%LOCALAPPDATA%\ShiYu`，覆盖安装不会丢。
 
@@ -34,7 +34,7 @@ Windows 10 / 11，64 位。安装包约 605MB，已带全量诗词库、注释�
 - **读诗**：628 首精选、343,118 首全库，唐诗 / 宋诗 / 宋词 / 元曲 / 诗经 / 楚辞 / 清词 / 汉诗。
 - **查找**：诗句、标题、诗人、拼音搜索；两字以内模糊匹配，三字以上走 SQLite FTS5。
 - **读深**：注释、译文、赏析、诗人小传、生卒年、交游、同题、地名与“接着读”。
-- **看画**：322 幅 1472×700 诗境图（AI 辅助生成后人工筛选、裁切、调色）；阅读页保留静态诗境小画，不再全幅放大。
+- **看画**：442 幅 1472×700 诗境图（AI 辅助生成后人工筛选、裁切、调色）；阅读页保留静态诗境小画，不再全幅放大。
 - **专注**：阅读页 `F` 进专注，`←` / `→` 翻上下首，`Esc` 退出；顶栏有快捷键提示。
 - **桌面操作**：`Ctrl+K` 命令面板、标题栏 `⋯` 菜单、`?` 快捷键帮助；最大化按钮悬停可左右半屏贴靠，拖标题栏到屏幕边缘也会贴靠，最小宽度 620 仍按桌面版排版。
 - **读后回原处**：阅读页记住读到第几句、滚动位置与专注状态；首页显示「接着读 / 昨天读到」，点一下直接回原句。
@@ -117,11 +117,11 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -NoRestart
 .\installer\build-installer.ps1
 ```
 
-需要 Inno Setup 7，`ISCC.exe` 在 `PATH` 或 `INNO_SETUP_HOME` 里。脚本会先跑 `build.ps1 -NoRestart`，再编译安装包，产物在 `dist\installer\ShiYu-v248-win64-setup.exe`，同时写 `SHA256.txt`。
+需要 Inno Setup 7，`ISCC.exe` 在 `PATH` 或 `INNO_SETUP_HOME` 里。脚本会先跑 `build.ps1 -NoRestart`，再编译安装包，产物在 `dist\installer\ShiYu-v249-win64-setup.exe`，同时写 `SHA256.txt`。
 
 安装到 `%LOCALAPPDATA%\Programs\ShiYu`，按用户安装，不弹 UAC；收藏、批注、窗口位置和续读记录在 `%LOCALAPPDATA%\ShiYu`，覆盖安装不会丢。当前安装包还没有代码签名证书，Windows 首次运行会提示“未知发布者”。
 
-本次 v248 安装包 633,802,540 字节，SHA256 `AF9B1A7AEED0A5AD56D4FA0A641B3E25859BBFAC727FC4349BA24A9B99CD60C2`；覆盖安装到标准目录后 50 项冒烟全过，UI 回归覆盖 4 组高 DPI、键盘链路、深链翻页与检查更新。
+本次 v249 安装包 663,805,054 字节，SHA256 `7D57A059438B541C3A61C4FAFFC49DE22C0637E4581678CDB41E78E2E2448421`；覆盖安装到标准目录后 51 项冒烟全过，UI 回归覆盖 4 组高 DPI、键盘链路、深链翻页与检查更新。
 
 只改了静态资源、想快速重打安装包：
 
@@ -137,7 +137,7 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -NoRestart
 python smoke_test.py --port 8390
 ```
 
-当前版本 50 项冒烟检查。`tests/ui_regression.py` 另外覆盖 4 组高 DPI、键盘链路、深链翻页与检查更新。源码模式没有 `ShiYu.exe` 时加 `--source`，会跳过“打包产物”一项：
+当前版本 51 项冒烟检查。`tests/ui_regression.py` 另外覆盖 4 组高 DPI、键盘链路、深链翻页与检查更新。源码模式没有 `ShiYu.exe` 时加 `--source`，会跳过“打包产物”一项：
 
 ```powershell
 python smoke_test.py --port 8390 --source
@@ -149,7 +149,7 @@ python smoke_test.py --port 8390 --source
 python tests\ui_regression.py
 ```
 
-CI 在 [`.github/workflows/ci.yml`](.github/workflows/ci.yml)，跑 Python 语法、10 个前端模块的 `node --check`，以及 [`scripts/check_static.py`](scripts/check_static.py) 的版本 / 322 幅诗境 / 92 个字体 / 本机路径检查。完整 50 项冒烟需要本地 1.7GB 诗词库，仍放在本机跑。
+CI 在 [`.github/workflows/ci.yml`](.github/workflows/ci.yml)，跑 Python 语法、10 个前端模块的 `node --check`，以及 [`scripts/check_static.py`](scripts/check_static.py) 的版本 / 442 幅诗境 / 92 个字体 / 本机路径检查。完整 51 项冒烟需要本地 1.7GB 诗词库，仍放在本机跑。
 
 ## 仓库边界
 
@@ -188,19 +188,19 @@ CI 在 [`.github/workflows/ci.yml`](.github/workflows/ci.yml)，跑 Python 语�
 ├─ scripts/check_static.py # CI 用的静态检查
 ├─ tests/ui_regression.py # 键盘链路与高 DPI 回归
 ├─ .github/workflows/     # GitHub Actions
-└─ smoke_test.py          # 50 项冒烟检查
+└─ smoke_test.py          # 51 项冒烟检查
 ```
 
 ## 已知边界
 
 - **Windows 桌面优先**：当前不做手机 App，也不保证 macOS / Linux 一键运行。
 - **4K 是居中留白**：3840 宽下纸面仍按 1440 宽居中，不铺满整屏；这是为了阅读行长，后续可加一档宽纸。
-- **诗境还未补齐**：628 首精选里仍有 306 首没有专属诗境。
+- **诗境还未补齐**：628 首精选里仍有 248 首没有专属诗境。
 - **数据体积大**：全量数据库约 1.7GB，首次构建需要几分钟；仓库只放源码与静态资源。
 - **安装包未签名**：还没有代码签名证书，Windows 首次运行会提示“未知发布者”；校验值随包提供。
 - **只做手动检查更新**：关于页可手动查 GitHub Release，发现新版本后打开下载页；不做后台轮询，也不做静默更新。
 - **结构已拆开**：收藏、批注、圈点与案头备份在 `server_favorites.py`；前端九千多行单体已拆成 `static/js/` 下 10 个按领域脚本。`server.py` 仍约 17 万字节，后续可继续按路由拆。
-- **CI 只跑静态检查**：完整 50 项冒烟需要 1.7GB 诗词库，仍在本机跑。
+- **CI 只跑静态检查**：完整 51 项冒烟需要 1.7GB 诗词库，仍在本机跑。
 
 更细的后续计划见 [`docs/ROADMAP.md`](docs/ROADMAP.md)。
 
@@ -216,7 +216,7 @@ CI 在 [`.github/workflows/ci.yml`](.github/workflows/ci.yml)，跑 Python 语�
 
 ## 开发记录
 
-早期到 v233 的完整迭代记录保留在 [`docs/development-log.md`](docs/development-log.md)；v234–v248 的版本摘要见 [`CHANGELOG.md`](CHANGELOG.md)。
+早期到 v233 的完整迭代记录保留在 [`docs/development-log.md`](docs/development-log.md)；v234–v249 的版本摘要见 [`CHANGELOG.md`](CHANGELOG.md)。
 
 ## 致谢
 

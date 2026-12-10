@@ -1,9 +1,9 @@
 # PyInstaller Windows 版本资源。
-# 版本号与 static/index.html 的 v248 对齐：2.48.0.0。
+# 版本号与 static/index.html 的 v249 对齐：2.49.0.0。
 VSVersionInfo(
   ffi=FixedFileInfo(
-    filevers=(2, 47, 0, 0),
-    prodvers=(2, 47, 0, 0),
+    filevers=(2, 49, 0, 0),
+    prodvers=(2, 49, 0, 0),
     mask=0x3f,
     flags=0x0,
     OS=0x40004,
@@ -19,12 +19,12 @@ VSVersionInfo(
           [
             StringStruct("CompanyName", "诗屿"),
             StringStruct("FileDescription", "诗屿 · 离线古诗词阅读器"),
-            StringStruct("FileVersion", "2.48.0.0"),
+            StringStruct("FileVersion", "2.49.0.0"),
             StringStruct("InternalName", "ShiYu"),
             StringStruct("LegalCopyright", "Copyright (c) 2026 Poetry Isle contributors"),
             StringStruct("OriginalFilename", "ShiYu.exe"),
             StringStruct("ProductName", "诗屿"),
-            StringStruct("ProductVersion", "2.48.0.0"),
+            StringStruct("ProductVersion", "2.49.0.0"),
           ],
         )
       ]

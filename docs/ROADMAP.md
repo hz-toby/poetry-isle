@@ -1,6 +1,6 @@
 # 路线与待办
 
-当前版本 v248。这里记录“下一步做什么”，不是承诺；优先级按阿状的反馈调整。
+当前版本 v249。这里记录“下一步做什么”，不是承诺；优先级按阿状的反馈调整。
 
 ## 先等一轮真实使用反馈
 
@@ -10,15 +10,15 @@
 
 ## 内容
 
-- 精选 628 首里仍有 306 首缺专属诗境。下一批默认 60 首（唐 30 / 宋 30），接力文档见 `诗屿补图进度.md`（不在发布仓库内）。
+- 精选 628 首里仍有 248 首缺专属诗境。下一批默认 60 首（唐 30 / 宋 30），接力文档见 `诗屿补图进度.md`（不在发布仓库内）。
 - 补图时继续遵守：1472×700、纸本淡彩、无字无印、主体完整、不重复同图。
 - 诗境源图 `assets-src/` 不随仓库；补图完成后只提交最终 WebP 与 `scenes.json`。
 
 ## 工程
 
 - ~~把 `app.js` 按领域拆模块~~：已完成，拆成 `static/js/` 下 10 个脚本，`index.html` 按序加载；`server.py` 已拆出 `server_favorites.py`，其余路由仍可继续按领域拆。
-- ~~给 `smoke_test.py` 加源码模式~~：已完成，`--source` 跳过“打包产物”，源码模式 49 项。
-- ~~加 GitHub Actions~~：已完成，跑 `node --check`、`python -m compileall`、322 幅诗境 / 92 个字体 / 本机路径静态检查；数据库相关测试仍本地跑。
+- ~~给 `smoke_test.py` 加源码模式~~：已完成，`--source` 跳过“打包产物”，源码模式 50 项。
+- ~~加 GitHub Actions~~：已完成，跑 `node --check`、`python -m compileall`、442 幅诗境 / 92 个字体 / 本机路径静态检查；数据库相关测试仍本地跑。
 - ~~多宽度截图回归~~：已完成基础版 `tests/ui_regression.py`，覆盖 DPR 1 / 1.5 / 2 与 1280 / 1920 / 2560，另测 Ctrl+K、`?`、`/`、`F`、`←/→`、`Esc` 与检查更新。后续再补主题、案头、3840。
 - ~~应用内检查更新~~：已完成手动版，关于页可查 GitHub Release 并打开下载页；按用户决定不再购买代码签名证书，静默更新不列入近期计划。
 - 代码签名：按用户决定不再购买证书；安装包保持未签名，Release 中明确标注并附 SHA256。
@@ -27,9 +27,9 @@
 ## 发布
 
 - 仓库已公开：`https://github.com/hz-toby/poetry-isle`，默认分支 `main`。
-- v248 Release 已发布（2026-12-10）：`https://github.com/hz-toby/poetry-isle/releases/tag/v248`，含 `ShiYu-v248-win64-setup.exe` 与 `SHA256.txt`；v247 仍保留为上一版。
+- v249 Release：`https://github.com/hz-toby/poetry-isle/releases/tag/v249`，含 `ShiYu-v249-win64-setup.exe` 与 `SHA256.txt`；v248 保留为上一版。
 - Release 说明已写清：Windows 10/11、WebView2、数据库版本、SHA256、安装包未签名，以及“诗境图为 AI 辅助生成后人工整理”。
-- CI run `48451893912` 结论 success；公开仓库提交 `e73a058` 与 Release tag `v248` 指向同一提交。
+- v248 的 CI run `48451893912` 结论 success；公开仓库提交 `e73a058` 与 tag `v248` 指向同一提交。v249 的 CI 与提交号随后补记。
 - 公开仓库下，先确认 `enrich.db` 与第三方语料的再分发条款；拿不准就不附数据库。
 
 ## 暂不做

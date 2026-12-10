@@ -11,8 +11,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 STATIC = ROOT / "static"
-VERSION = "v248"
-CACHE_VERSION = "v=248"
+VERSION = "v249"
+CACHE_VERSION = "v=249"
 APP_MODULES = [
     "app-core.js", "app-library.js", "app-home.js", "app-almanac.js",
     "app-atlas.js", "app-reader.js", "app-search.js", "app-route.js",
@@ -86,7 +86,7 @@ def main():
     except Exception as exc:
         ERRORS.append("scenes.json 不是合法 JSON：%s" % exc)
         scenes = {}
-    check(len(scenes) == 322, "scenes.json 应为 322 条，实际 %d 条" % len(scenes))
+    check(len(scenes) == 442, "scenes.json 应为 442 条，实际 %d 条" % len(scenes))
     missing = []
     for poem_id, meta in scenes.items():
         src = (meta or {}).get("src") or ""
@@ -120,7 +120,7 @@ def report():
         for error in ERRORS:
             print(" - %s" % error)
         return 1
-    print("静态检查通过：版本号、10 个前端模块、322 幅诗境、92 个字体、存储与更新配置、无本机路径。")
+    print("静态检查通过：版本号、10 个前端模块、442 幅诗境、92 个字体、存储与更新配置、无本机路径。")
     return 0
 
 
@@ -130,3 +130,4 @@ if __name__ == "__main__":
     except Exception:
         pass
     sys.exit(main())
+
