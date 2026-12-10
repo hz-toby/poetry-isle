@@ -108,7 +108,7 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -NoRestart
 
 安装到 `%LOCALAPPDATA%\Programs\ShiYu`，按用户安装，不弹 UAC；收藏、批注、窗口位置和续读记录在 `%LOCALAPPDATA%\ShiYu`，覆盖安装不会丢。当前安装包还没有代码签名证书，Windows 首次运行会提示“未知发布者”。
 
-本次 v247 安装包 633,789,861 字节，SHA256 `42EF0C164A36EB6098D92950F12AE7406F7AC6A1D7994914226E825A3C9693B9`；打包后的 exe 已跑 50 项冒烟，安装包构建通过。
+本次 v247 安装包 633,797,609 字节，SHA256 `699900ACBBC386FFDD35ECF17AEB72D7C1FA11DCB241E572DC5429506D82372F`；打包后的 exe 已跑 50 项冒烟，安装包构建通过。
 
 只改了静态资源、想快速重打安装包：
 

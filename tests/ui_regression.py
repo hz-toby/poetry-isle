@@ -166,6 +166,24 @@ def test_keyboard(browser):
     context.close()
 
 
+def test_deeplink_nav(browser):
+    context = browser.new_context(viewport={"width": 1280, "height": 880}, device_scale_factor=1)
+    page = context.new_page()
+    errors = []
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    page.goto(BASE + "#p=312006&d=1", wait_until="networkidle", timeout=30000)
+    page.wait_for_selector("#reader:not([hidden])", timeout=20000)
+    page.wait_for_function("() => document.querySelector('#reader').classList.contains('in')", timeout=10000)
+    page.wait_for_timeout(500)
+    before = page.evaluate("() => document.querySelector('#readerCrumb').textContent")
+    page.keyboard.press("ArrowRight")
+    page.wait_for_timeout(900)
+    after = page.evaluate("() => document.querySelector('#readerCrumb').textContent")
+    check(before != after, "深链 #p= 打开后 → 没有翻到同作者名篇")
+    check(not errors, "深链页面报错：%s" % "；".join(errors[:3]))
+    context.close()
+
+
 def main():
     parser = argparse.ArgumentParser(description="诗屿 UI 回归")
     parser.add_argument("--port", type=int, default=8399)
@@ -183,6 +201,7 @@ def main():
             for dpr, width, height in ((1, 1280, 880), (1.5, 1280, 880), (1.5, 1920, 1080), (2, 2560, 1440)):
                 test_layout(browser, dpr, width, height)
             test_keyboard(browser)
+            test_deeplink_nav(browser)
             browser.close()
     finally:
         if proc is not None:
@@ -197,7 +216,7 @@ def main():
         for error in ERRORS:
             print(" - %s" % error)
         return 1
-    print("UI 回归通过：4 组高 DPI 版式、Ctrl+K、?、/、F、←/→、Esc 全链路。")
+    print("UI 回归通过：4 组高 DPI 版式、Ctrl+K、?、/、F、←/→、Esc、深链翻页全链路。")
     return 0
 
 

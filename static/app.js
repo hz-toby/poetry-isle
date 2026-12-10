@@ -7930,6 +7930,14 @@ function loadPoem(id, detail, anchorLine, resume) {
       .catch(() => ({ lines: [], notes: {}, dots: [] })),
   ]).then(([p, fav]) => {
     state.current = p;
+    // 深链或「接着读」进来的诗不在当前列表里时，退到同作者名篇，
+    // 至少让 ←/→ 还能翻，而不是原地不动。
+    if (!readIds(nav.scope).includes(p.id)) {
+      nav.ids = [p.id]
+        .concat((p.more || []).map((m) => m.id))
+        .filter((x, i, a) => x > 0 && a.indexOf(x) === i);
+      nav.scope = null;
+    }
     pushRecentPoem(p);
     applyPoemBranch(p);
     state.favLines = new Set(fav.lines || []);
@@ -7956,13 +7964,13 @@ async function loadMoreForNav() {
 }
 
 async function navTo(dir) {
-  if (!state.current || !nav.scope) return;
+  if (!state.current) return;
   const id = state.current.id;
-  let ids = readIds(nav.scope);
+  let ids = nav.scope ? readIds(nav.scope) : nav.ids.slice();
   let i = ids.indexOf(id);
   if (i < 0) return;
   let j = i + dir;
-  if (j >= ids.length && dir > 0) {
+  if (nav.scope && j >= ids.length && dir > 0) {
     if (await loadMoreForNav()) {
       ids = readIds(nav.scope);
       i = ids.indexOf(id);
