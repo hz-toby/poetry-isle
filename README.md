@@ -6,6 +6,16 @@
 
 ![诗屿首页](docs/screenshots/home.jpg)
 
+## 下载
+
+Windows 10 / 11，64 位。安装包约 605MB，已带全量诗词库、注释与 322 幅诗境图：
+
+**[下载诗屿 v247 安装包](https://github.com/hz-toby/poetry-isle/releases/latest)**
+
+按用户安装到 `%LOCALAPPDATA%\Programs\ShiYu`，不需要管理员权限；收藏、批注、窗口位置和续读记录在 `%LOCALAPPDATA%\ShiYu`，覆盖安装不会丢。
+
+当前安装包未做代码签名，Windows 首次运行可能提示“未知发布者”。SHA256 见 Release 附件 `SHA256.txt`。
+
 ## 它是什么
 
 - **桌面优先**：Windows + WebView2，窗口本身就是一个本地诗库，不依赖浏览器书签。
