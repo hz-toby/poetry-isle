@@ -1,5 +1,8 @@
 # 诗屿 · Poetry Isle
 
+[![CI](https://github.com/hz-toby/poetry-isle/actions/workflows/ci.yml/badge.svg)](https://github.com/hz-toby/poetry-isle/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/hz-toby/poetry-isle?label=release)](https://github.com/hz-toby/poetry-isle/releases/latest)
+
 一座放在 Windows 桌面上的离线古诗词园子。
 
 诗屿把 343,118 首诗词、13,894 位作者、注释 / 译文 / 赏析、322 幅诗境图和一套纸本阅读界面，收进一个不联网的本地应用。双击打开，像翻开一册纸书。
