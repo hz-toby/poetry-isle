@@ -5,7 +5,7 @@
 - 新增 Inno Setup 7 安装包：按用户安装到 `%LOCALAPPDATA%\Programs\ShiYu`，开始菜单、桌面快捷方式、卸载项、中文向导与 `SHA256.txt` 齐备；当前未签名。
 - `ShiYu.exe` 补 Windows 版本资源：文件版本 `2.47.0.0`、产品名「诗屿」、中文说明与版权。
 - 收藏库从安装目录 `data\favorites.db` 迁到 `%LOCALAPPDATA%\ShiYu\favorites.db`；首次运行自动搬旧库，覆盖安装/卸载不丢批注与收藏。修复新机器上 `%LOCALAPPDATA%\ShiYu` 尚不存在时收藏接口 500 的问题：启动先建状态目录。
-- 安装包已在测试目录完成静默安装与卸载验收：文件版本 `2.47.0.0`，50 项冒烟全过，卸载后 `%LOCALAPPDATA%\ShiYu` 保留。结构拆分后重新编译，最终安装包 633,797,609 字节，SHA256 `699900ACBBC386FFDD35ECF17AEB72D7C1FA11DCB241E572DC5429506D82372F`。
+- 安装包已在测试目录完成静默安装与卸载验收：文件版本 `2.47.0.0`，50 项冒烟全过，卸载后 `%LOCALAPPDATA%\ShiYu` 保留。结构拆分与深链修复后重新编译，最终安装包 633,797,609 字节，SHA256 `699900ACBBC386FFDD35ECF17AEB72D7C1FA11DCB241E572DC5429506D82372F`；覆盖标准目录后 50 项冒烟与 UI 回归全过。
 - 新增 GitHub Actions 静态检查、`scripts/check_static.py`、`tests/ui_regression.py`；`smoke_test.py` 新增 `--source`，没有 `ShiYu.exe` 也能跑 49 项。
 - 结构第一批：收藏、批注、圈点与案头备份从 `server.py` 拆到 `server_favorites.py`，HTTP 路由仍保留同名包装函数；`app.py` 的窗口几何与 WebView2 存储改为复用 `server.STATE_DIR`。
 - 修深链翻页：直接用 `#p=<id>&d=1` 打开一首诗时，`←/→` 不再原地不动，退到同作者名篇继续翻；UI 回归补上这条链路。
