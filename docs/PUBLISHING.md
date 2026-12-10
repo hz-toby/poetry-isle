@@ -6,7 +6,7 @@
 
 - 仓库名：`poetry-isle`。
 - 可见性：**公开（Public）**。
-- 仓库地址：`https://github.com/hz-toby/poetry-isle`，公开仓库；v249 Release 已发布：`https://github.com/hz-toby/poetry-isle/releases/tag/v249`，含安装包（asset `858524766`）与 `SHA256.txt`（asset `858561490`）。上一版 v248 仍保留。
+- 仓库地址：`https://github.com/hz-toby/poetry-isle`，公开仓库；v250 Release 已发布：`https://github.com/hz-toby/poetry-isle/releases/tag/v250`，含安装包（asset `859720026`）与 `SHA256.txt`（asset `859725074`）。v249 / v248 仍保留。
 - 图片说明：诗境、页边枝、地图墨块、纸纹为 **AI 辅助生成**后人工筛选、裁切、调色；README、NOTICE、`docs/DATA_PROVENANCE.md` 都已写明，不冒充历史图像。
 - 许可证：暂按 MIT，版权名写 `Poetry Isle contributors`；如果要改成个人名字或别的协议，先改 `LICENSE` 和 `README.md`。
 - 数据库：Release 的 Windows 安装包附带 `poetry.db` / `enrich.db` / `imagery.db` / `pinyin.db` / `place.db`；Git 仓库仍不提交这些文件。
@@ -34,7 +34,7 @@ git status --short
 ```powershell
 git init -b main
 git add .
-git commit -m "chore: initial public snapshot (v249)"
+git commit -m "chore: initial public snapshot (v250)"
 ```
 
 ## 3. 推到 GitHub
@@ -52,16 +52,16 @@ git push -u origin main
 
 1. 在源码根跑 `pwsh -File .\installer\build-installer.ps1`，构建 exe 并编译安装包。
 2. Release 上传：
-   - `dist\installer\ShiYu-v249-win64-setup.exe`
+   - `dist\installer\ShiYu-v250-win64-setup.exe`
    - `dist\installer\SHA256.txt`
    - 可选：`dist\ShiYu.exe`（给只想替换 exe 的老用户）
 3. 本项目按用户决定不做代码签名；Release 说明里明确写“未签名，Windows 会提示未知发布者”，并附 SHA256，不要冒充已签名。
-4. 本次构建：`ShiYu-v249-win64-setup.exe` 663,805,054 字节，SHA256 `7D57A059438B541C3A61C4FAFFC49DE22C0637E4581678CDB41E78E2E2448421`。
+4. 本次构建：`ShiYu-v250-win64-setup.exe` 652,979,678 字节，SHA256 `B84087CDCC4BE83E07DD9473A0C793CA9465B6D7167493C09D06AB594AA2B728`。
 5. 安装包已经包含 `data\*.db`、`static\`、`使用说明.txt`、`LICENSE`、`NOTICE.md`；不要再额外压一个重复的 zip。
 6. **不要**把 `favorites.db`、`exports/`、`backups/` 或个人截图打进包。
 7. Release 说明里再写一句：诗境图为 AI 辅助生成后人工整理，不是历史图像。
 
-GitHub Actions 的 `CI` workflow 会在 push / PR 时跑静态检查；它不跑 51 项完整冒烟，因为仓库不带 1.7GB 诗词库。
+GitHub Actions 的 `CI` workflow 会在 push / PR 时跑静态检查；它不跑 52 项完整冒烟，因为仓库不带 1.7GB 诗词库。
 
 ## 5. 体积与 LFS
 
@@ -71,8 +71,9 @@ GitHub Actions 的 `CI` workflow 会在 push / PR 时跑静态检查；它不跑
 - 仓库超过 1GB 再考虑把 `static/scenes/` 拆到 Release 或 LFS。
 - 不要把 `poetry.db` 提交进 Git；它超过 GitHub 单文件限制。
 
-## 6. 发布后设置（v249 已完成）
+## 6. 发布后设置（v250 已完成）
 
 - 仓库 About 已填简介、主页、Topics：`chinese-poetry`、`inno-setup`、`offline`、`poetry`、`pyinstaller`、`webview2`、`windows-desktop`。
 - Issues 已开启，`bug_report.yml` / `feature_request.yml` 已就位。
 - 公开仓库的 demo 图使用 `docs/screenshots/` 里现成的 5 张，不截含个人批注的案头。
+- v250 CI run `48518410932` 结论 success；公开仓库提交 `3559290` 与 tag `v250` 指向同一提交。
